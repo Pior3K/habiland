@@ -6,6 +6,7 @@ Jeden kod dla obu systemów (Capacitor).
 - `src/native.js`: zapis na telefonie, przypomnienia, przycisk Wstecz
 - `android/`, `ios/`: projekty dla sklepów
 
+- `prototypy/`: prototypy nowych gier (`wieza`, `merge`), każda to jeden plik do otwarcia w przeglądarce; stałe do strojenia są na początku skryptu
 - `docs/`: wersja instalowana z przeglądarki, tworzy ją `npm run web`
 
 Potrzebny jest Node 24 lub nowszy.

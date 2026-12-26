@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wieża</title>
+<meta name="claude:search" content="One-thumb arcade stacking game in Polish. A lighthouse segment slides from side to side; tap to drop it, whatever hangs over the edge is cut off, and perfect drops in a row make it wider again. The sky goes from morning to starry night as the tower grows. Also: stack game, tower builder, układanie wieży.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#5cc4dc}
+body{font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;color:#0c323b;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.top{position:fixed;inset:0 0 auto;text-align:center;pointer-events:none;padding-top:14px}
+#n{font-size:84px;line-height:1;font-weight:700;color:#fff;text-shadow:0 4px 0 #0c323b40}
+#msg{color:#fff;font-size:24px;line-height:1.15;text-shadow:0 2px 0 #0c323b66;min-height:28px;padding:0 20px}
+h1{margin:0;font-size:52px;line-height:1.05;color:#fff;text-shadow:0 4px 0 #0c323b40}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:16px;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffc94a;outline-offset:2px}
+#snd{position:fixed;right:12px;top:12px;width:48px;padding:11px;background:#ffffffd9}
+#snd svg{display:block;width:26px;height:26px}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=true] .off{display:none}
+#end{position:fixed;inset:auto 0 0;margin:auto;max-width:440px;background:#fff4dc;border-radius:26px 26px 0 0;padding:20px 20px 24px;text-align:center;box-shadow:0 -6px 0 #0c323b26}
+#end h2{margin:0;font-size:32px;line-height:1.1}#end p{margin:6px 0 14px;color:#41606a}
+#again{width:100%;background:#d8342b;color:#fff;font-size:24px;font-weight:700;min-height:60px;box-shadow:0 5px 0 #97201a}
+#again:active{transform:translateY(4px);box-shadow:0 1px 0 #97201a}
+#copy{margin-top:14px;background:none;text-decoration:underline;text-underline-offset:3px;padding:0 14px}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Plansza. Stuknij albo naciśnij spację, żeby upuścić piętro."></canvas>
+<div class="top"><h1 id="title">Wieża</h1><div id="n" hidden>0</div><div id="msg" aria-live="polite">Stuknij, żeby upuścić piętro</div></div>
+<button id="snd" aria-pressed="true" aria-label="Dźwięk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
+<div id="end" hidden><h2 id="res"></h2><p id="sub"></p><button id="again">Jeszcze raz</button><button id="copy">Kopiuj wynik</button></div>
+<script>
+{
+/* ---- ustawienia do strojenia ---- */
+const START=150,   // szerokość pierwszego piętra
+ H=36,             // wysokość piętra
+ TOL=5,            // ile można się pomylić przy idealnym trafieniu
+ V0=165,V1=4.2,VMAX=430, // prędkość: początek, przyrost na piętro, maksimum
+ GROW_FROM=3,GROW=12,    // od którego idealnego z rzędu piętro rośnie i o ile
+ A=175;            // zasięg ruchu w bok
+
+const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('wieza-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wieza-'+k,JSON.stringify(v))}catch{}}};
+const today=()=>{const d=new Date;return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const pl=(n,a,b,c)=>n==1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
+let W,HH,S,D;
+const fit=()=>{D=Math.min(devicePixelRatio||1,2.5);W=innerWidth;HH=innerHeight;C.width=W*D;C.height=HH*D;S=Math.min(W/400,HH/680)};
+addEventListener('resize',fit);fit();
+
+/* ---- dźwięk ---- */
+let ac,on=mem.get('snd',true);
+const tone=(f,t=.12,type='triangle',v=.18,to)=>{if(!on)return;try{ac??=new (window.AudioContext||webkitAudioContext);if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}};
+const buzz=p=>{if(on)try{navigator.vibrate?.(p)}catch{}};
+const SC=[0,2,4,7,9,12,14,16,19,21,24];
+
+/* ---- stan gry ---- */
+let G,cam=0,zoom=1,base=120,shake=0,T=0;
+function reset(){G={st:'ready',b:[{x:0,w:START}],m:{x:-A,w:START,d:1},combo:0,perf:0,cut:[],fx:[],dead:0,best:mem.get('best',0)};cam=0;zoom=1;base=120;$('end').hidden=true;$('n').hidden=true;$('title').hidden=false;$('msg').textContent='Stuknij, żeby upuścić piętro';window.GRA=G}
+const floors=()=>G.b.length-1;
+function drop(){
+ if(G.st=='dead')return;
+ if(G.st=='ready'){G.st='play';$('title').hidden=true;$('n').hidden=false;$('msg').textContent=''}
+ const t=G.b[G.b.length-1],m=G.m,dx=m.x-t.x,y=G.b.length*H;
+ const l=Math.max(m.x-m.w/2,t.x-t.w/2),r=Math.min(m.x+m.w/2,t.x+t.w/2);
+ if(r-l<=2){G.cut.push({x:m.x,w:m.w,y,vx:m.d*60,vy:0,a:0,va:m.d*1.5,i:G.b.length});return over()}
+ let nb;
+ if(Math.abs(dx)<=TOL){
+  G.combo++;G.perf++;let w=t.w,x=t.x;
+  if(G.combo>=GROW_FROM&&w<START){w=Math.min(START,w+GROW);x*=.8}
+  nb={x,w};$('msg').textContent=G.combo>1?`Idealnie ×${G.combo}`:'Idealnie!';
+  tone(330*2**(SC[Math.min(G.combo-1,10)]/12),.28,'triangle',.22);tone(660*2**(SC[Math.min(G.combo-1,10)]/12),.2,'sine',.1);buzz(18);
+  G.fx.push({k:'ring',x,y,w,t:0});if(!calm)for(let i=0;i<10;i++)G.fx.push({k:'dot',x:x+(Math.random()-.5)*w,y,vx:(Math.random()-.5)*220,vy:60+Math.random()*160,t:0});
+ }else{
+  G.combo=0;$('msg').textContent='';nb={x:(l+r)/2,w:r-l};const s=Math.sign(dx),cw=m.w-(r-l);
+  if(cw>0)G.cut.push({x:s>0?r+cw/2:l-cw/2,w:cw,y,vx:s*70,vy:0,a:0,va:s*2.4,i:G.b.length});
+  tone(170,.1,'square',.09,90);buzz(8);if(!calm)shake=3;
+ }
+ nb.sq=1;G.b.push(nb);$('n').textContent=floors();
+ const n=floors();if(n==G.best+1&&G.best){$('msg').textContent='Nowy rekord!';tone(784,.35,'triangle',.2,1046)}
+ const d=n%2?-1:1;G.m={x:-A*d,w:nb.w,d};
+}
+function over(){
+ G.st='dead';G.dead=performance.now();const n=floors(),rec=n>G.best;if(rec)mem.set('best',n);
+ const p=mem.get('day',{}),k=today(),c=(p.d==k?p.c:0)+1;mem.set('day',{d:k,c});
+ tone(220,.5,'sawtooth',.1,60);buzz([30,40,60]);$('msg').textContent='';
+ $('res').textContent=`${n} ${pl(n,'piętro','piętra','pięter')}${rec&&n?', rekord!':''}`;
+ $('sub').textContent=`${G.best?`${rec?'Poprzedni rekord':'Rekord'}: ${G.best}. `:''}Idealnych: ${G.perf}. To ${c}. runda dzisiaj.`;
+ $('copy').textContent='Kopiuj wynik';setTimeout(()=>{if(G.st=='dead'){$('end').hidden=false;$('n').hidden=true}},650);
+}
+const again=()=>{reset()};
+C.addEventListener('pointerdown',e=>{e.preventDefault();if(G.st=='dead'){if(!$('end').hidden&&performance.now()-G.dead>1100)again();return}drop()});
+addEventListener('keydown',e=>{if(e.repeat||e.target.tagName=='BUTTON')return;if(e.code=='Space'||e.code=='Enter'){e.preventDefault();if(G.st=='dead'){if(!$('end').hidden)again()}else drop()}});
+$('again').onclick=()=>{again();C.focus({preventScroll:true})};
+$('copy').onclick=async()=>{const n=floors();try{await navigator.clipboard.writeText(`Moja latarnia w grze Wieża ma ${n} ${pl(n,'piętro','piętra','pięter')}. Zbudujesz wyższą?`);$('copy').textContent='Skopiowane'}catch{$('copy').textContent='Nie udało się skopiować'}};
+const sb=()=>$('snd').setAttribute('aria-pressed',on);$('snd').onclick=()=>{on=!on;mem.set('snd',on);sb();tone(520)};sb();
+
+/* ---- rysowanie ---- */
+const SKY=[[0,[92,196,220],[255,240,200]],[12,[70,150,205],[255,205,150]],[25,[88,84,160],[255,140,110]],[40,[30,32,86],[150,72,130]],[60,[10,14,44],[36,44,100]],[100,[4,5,20],[18,20,60]]];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=c=>`rgb(${c.map(Math.round)})`;
+const sky=n=>{let i=0;while(i<SKY.length-2&&n>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],t=Math.max(0,Math.min(1,(n-a[0])/(b[0]-a[0])));return[mix(a[1],b[1],t),mix(a[2],b[2],t)]};
+const rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+const stars=Array.from({length:70},(_,i)=>[rnd(i),rnd(i+99),.6+rnd(i+50)*1.4]);
+const el=(x,y,a,b,f)=>{X.fillStyle=f;X.beginPath();X.ellipse(x,y,a,b,0,0,7);X.fill()};
+function seg(x,y,w,i){ // x środek, y góra
+ const red=i%2,l=x-w/2;X.fillStyle=red?'#e2473b':'#fff4dc';X.fillRect(l,y,w,H);
+ X.fillStyle=red?'#ff7a66':'#ffffff';X.fillRect(l+w*.08,y,w*.12,H);
+ X.fillStyle=red?'#a8281f':'#e3cfa8';X.fillRect(l+w*.74,y,w*.26,H);
+ X.fillStyle='#0c323b1f';X.fillRect(l,y+H-4,w,4);
+ if(i%4==2&&w>34){X.fillStyle='#0c323b';X.beginPath();X.arc(x,y+15,6,Math.PI,0);X.rect(x-6,y+15,12,11);X.fill();X.fillStyle='#ffc94a';X.beginPath();X.arc(x,y+15,4,Math.PI,0);X.rect(x-4,y+15,8,9);X.fill()}
+}
+function palm(x,y,s,f){X.save();X.translate(x,y);X.scale(s*f,s);X.lineCap='round';X.strokeStyle='#8a5a34';X.lineWidth=9;X.beginPath();X.moveTo(0,0);X.quadraticCurveTo(4,-45,22,-84);X.stroke();
+ for(const[a,c]of[[-2.9,'#0f7a55'],[-2.2,'#17976a'],[-1.3,'#17976a'],[-.5,'#0f7a55'],[.25,'#0b6446']]){X.fillStyle=c;const ex=22+Math.cos(a)*52,ey=-84+Math.sin(a)*34+14;X.beginPath();X.moveTo(22,-84);X.quadraticCurveTo((22+ex)/2,ey-34,ex,ey);X.quadraticCurveTo((22+ex)/2,ey-12,22,-84);X.fill()}
+ el(18,-80,5,5,'#5b3719');el(27,-78,5,5,'#74482a');X.restore()}
+const cloud=(x,y,s,a)=>{X.globalAlpha=a;X.fillStyle='#fff';X.beginPath();X.ellipse(x,y,46*s,14*s,0,0,7);X.ellipse(x-14*s,y-12*s,20*s,16*s,0,0,7);X.ellipse(x+12*s,y-16*s,24*s,20*s,0,0,7);X.fill();X.globalAlpha=1};
+function draw(){
+ const n=cam/H,Z=S*zoom,hy=HH-base*S;         // hy: poziom gruntu przy cam=0
+ const Y=y=>hy-(y-cam)*Z,[a,b]=sky(G.st=='dead'?Math.max(n,floors()*.7):n+2),dark=Math.max(0,Math.min(1,(n+(G.st=='dead'?floors()*.7:0)-22)/20));
+ X.setTransform(D,0,0,D,0,0);let g=X.createLinearGradient(0,0,0,HH);g.addColorStop(0,rgb(a));g.addColorStop(1,rgb(b));X.fillStyle=g;X.fillRect(0,0,W,HH);
+ if(dark){X.fillStyle='#fff';for(const[u,v,r]of stars){X.globalAlpha=dark*(.5+.5*Math.sin(calm?1:T*1.5+u*40));X.fillRect(u*W,(v*HH+cam*.05)%HH,r*1.6,r*1.6)}X.globalAlpha=1}
+ // słońce i księżyc
+ el(W*.8,HH*.28+cam*.35*S,38*S,38*S,'#fff3c4');if(dark){X.globalAlpha=dark;el(W*.2,HH*.24,26*S,26*S,'#f3efdb');el(W*.2-9*S,HH*.24-4*S,6*S,6*S,'#d9d3b8');el(W*.2+7*S,HH*.24+9*S,4*S,4*S,'#d9d3b8');X.globalAlpha=1}
+ if(shake>.1){X.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ for(let i=0;i<14;i++){const cy=hy-(230+i*170-cam*.7)*Z,cx=((rnd(i+7)*1.3+(calm?0:T*.006*(1+i%3)))%1.3-.15)*W;if(cy>-60&&cy<HH+60)cloud(cx,cy,(.7+rnd(i+20)*.7)*S,.75-Math.min(.6,i*.05))}
+ // morze i wyspa
+ const sea=hy-34*Z;if(sea<HH){g=X.createLinearGradient(0,sea,0,sea+190*Z);g.addColorStop(0,'#38b6c4');g.addColorStop(1,'#08757f');
+  X.fillStyle='#4f9fae';for(const[x,w,h]of[[-150,90,26],[-95,70,16],[165,110,34]]){X.beginPath();X.ellipse(W/2+x*Z,sea+1,w*Z*.6,h*Z,0,Math.PI,0);X.fill()}
+  X.fillStyle=g;X.fillRect(-9,sea,W+18,HH-sea+9);X.fillStyle='#ffffff59';for(let i=0;i<9;i++){const x=((rnd(i+3)+(calm?0:Math.sin(T*.5+i)*.015)))*W;X.fillRect(x,sea+(12+i*19)*Z,(26+i*5)*Z,2.5*Z)}
+  X.save();X.translate(W/2,hy);X.scale(Z,Z);el(0,30,196,40,'#ffffff66');el(0,24,184,38,'#e2b86a');el(0,17,178,34,'#ffe0a0');palm(-138,18,.85,1);palm(134,24,1,-1);
+  el(-100,16,17,10,'#7d8d92');el(-104,13,10,5,'#a9b7ba');el(98,20,13,8,'#7d8d92');el(10,3,96,12,'#c99b52');X.restore();if(dark){X.fillStyle=`rgba(8,12,44,${dark*.45})`;X.fillRect(-9,sea,W+18,HH)}}
+ X.save();X.translate(W/2,hy+cam*Z);X.scale(Z,-Z);X.scale(1,-1);
+ // linia rekordu
+ if(G.best>2&&G.st!='dead'){const y=-(G.best+1)*H;X.strokeStyle='#ffc94a';X.lineWidth=2.5;X.setLineDash([8,7]);X.beginPath();X.moveTo(-W,y);X.lineTo(W,y);X.stroke();X.setLineDash([]);X.fillStyle='#ffc94a';X.fillRect(-196,y-13,88,26);X.fillStyle='#0c323b';X.font='700 15px "Baloo 2",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText('Rekord '+G.best,-152,y+1)}
+ const top=G.b.length;
+ G.b.forEach((q,i)=>{const y=-(i+1)*H,sy=hy+cam*Z+y*Z;if(sy>HH||sy<-H*Z)return;const k=q.sq&&!calm?q.sq*.22:0;X.save();X.translate(q.x,y+H);X.scale(1+k*.25,1-k);seg(0,-H,q.w,i);X.restore()});
+ if(G.st=='dead'){ // latarnia świeci na szczycie
+  const q=G.b[top-1],y=-top*H,k=Math.min(1,(performance.now()-G.dead)/500),w=Math.min(q.w*.8,54);X.save();X.translate(q.x,y);X.scale(k,k);
+  const an=calm?.2:Math.sin(T*.9)*.35;for(const f of[0,Math.PI]){X.save();X.translate(0,-22);X.rotate(an+f);const gr=X.createLinearGradient(0,0,420,0);gr.addColorStop(0,'#fff0a8d0');gr.addColorStop(1,'#fff0a800');X.fillStyle=gr;X.beginPath();X.moveTo(0,-5);X.lineTo(420,-60);X.lineTo(420,60);X.lineTo(0,5);X.fill();X.restore()}
+  X.fillStyle='#0c323b';X.fillRect(-w/2-7,-7,w+14,7);X.fillStyle='#ffe58a';X.fillRect(-w/2+3,-36,w-6,29);X.fillStyle='#0c323b';for(const u of[-.5,-.17,.17,.5])X.fillRect(u*(w-6)-1.5,-36,3,29);X.fillStyle='#d8342b';X.beginPath();X.moveTo(-w/2-4,-36);X.quadraticCurveTo(0,-72,w/2+4,-36);X.fill();el(0,-58,4,4,'#ffc94a');X.restore()
+ }else{const m=G.m;X.fillStyle='#0c323b30';const t=G.b[top-1],l=Math.max(m.x-m.w/2,t.x-t.w/2),r=Math.min(m.x+m.w/2,t.x+t.w/2);if(r>l)X.fillRect(l,-top*H,r-l,5);seg(m.x,-(top+1)*H-5,m.w,top)}
+ for(const c of G.cut){X.save();X.translate(c.x,-c.y-H/2);X.rotate(c.a);seg(0,-H/2,c.w,c.i);X.restore()}
+ for(const f of G.fx){if(f.k=='ring'){const k=f.t/.45;X.globalAlpha=1-k;X.strokeStyle='#fff';X.lineWidth=5*(1-k)+1;X.strokeRect(f.x-f.w/2-k*26,-f.y-H-k*12,f.w+k*52,H+k*24)}else{X.globalAlpha=1-f.t/.6;el(f.x,-f.y,4,4,'#ffe58a')}X.globalAlpha=1}
+ X.restore();
+}
+function tick(dt){
+ T+=dt;const n=floors();
+ if(G.st!='dead'){const m=G.m;m.x+=m.d*Math.min(VMAX,V0+n*V1)*dt;if(Math.abs(m.x)>A){m.x=A*Math.sign(m.x);m.d=-Math.sign(m.x)}}
+ for(const c of G.cut){c.vy-=1100*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.va*dt}G.cut=G.cut.filter(c=>c.y>-400&&c.y>cam-900);
+ for(const f of G.fx){f.t+=dt;if(f.k=='dot'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=500*dt}}G.fx=G.fx.filter(f=>f.t<(f.k=='ring'?.45:.6));
+ for(const q of G.b)if(q.sq)q.sq=q.sq<.02?0:q.sq*Math.exp(-14*dt);
+ shake*=Math.exp(-12*dt);
+ const e=1-Math.exp(-(G.st=='dead'?3:7)*dt);let tc=Math.max(0,n*H-190),tz=1,tb=120;
+ if(G.st=='dead'&&performance.now()-G.dead>450){tc=0;tb=300;tz=Math.max(.05,Math.min(1,(HH/S-300-90)/((n+1)*H+70)))} // cała latarnia w kadrze
+ cam+=(tc-cam)*e;zoom+=(tz-zoom)*e;base+=(tb-base)*e;
+}
+let last=0;const loop=t=>{const dt=Math.min(.034,(t-last)/1000||0);last=t;tick(dt);draw();requestAnimationFrame(loop)};
+reset();requestAnimationFrame(loop);
+}
+</script></body></html>

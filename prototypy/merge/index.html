@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kokosowy merge</title>
+<meta name="claude:search" content="Fruit-dropping merge puzzle in Polish. Drag to aim, release to drop a fruit into a wooden crate on a beach; two of the same kind join into a bigger one, up to a giant coconut. There is a free mode and a daily crate with the same order of fruit for everyone. Similar to Suika Game or the watermelon game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#ffe0a0}
+body{font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;color:#3a2210;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;inset:0 0 auto;margin:auto;max-width:520px;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#pts{font-size:44px;line-height:1;font-weight:700;color:#fff;text-shadow:0 3px 0 #0c4a5a73}
+#best{color:#083c49;font-size:15px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:16px;touch-action:manipulation;pointer-events:auto}
+:focus-visible{outline:3px solid #0b8f98;outline-offset:2px}
+#menu{width:48px;padding:11px;background:#ffffffd9}#menu svg{display:block;width:26px;height:26px}
+.veil{position:fixed;inset:0;background:#0c323b80;display:grid;place-items:center;padding:16px}
+.card{background:#fff8e6;border-radius:26px;padding:22px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 8px 0 #0c323b40}
+.card h1{margin:0;font-size:34px;line-height:1.05}.card p{margin:8px 0 16px;color:#6b4a2c}
+.card button{width:100%;margin-top:10px;background:#f3dfb4}
+#go{background:#0b7c85;color:#fff;font-size:23px;font-weight:700;min-height:58px;margin-top:0;box-shadow:0 5px 0 #07545b}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #07545b}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Skrzynia. Przesuń palcem i puść, żeby upuścić owoc. Na klawiaturze: strzałki i spacja."></canvas>
+<header><div><div id="pts">0</div><div id="best"></div></div><button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header>
+<div class="veil" id="veil" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="h"><h1 id="h"></h1><p id="p"></p><button id="go"></button><button id="new">Od nowa</button><button id="mode"></button><button id="copy">Kopiuj wynik</button><button id="snd"></button></div></div>
+<script>
+{
+/* ---- ustawienia do strojenia ---- */
+const R=[15,21,28,34,42,51,61,72,84,97,112], // promienie owoców
+ NAME=['jagoda','malina','limonka','mandarynka','marakuja','granat','mango','ananas','melon','arbuz','kokos'],
+ DROP=[30,27,20,14,9],  // szanse (w %) na 5 najmniejszych owoców
+ BW=340,BH=430,         // skrzynia
+ GR=1500,MU=.12,        // grawitacja i tarcie
+ WAIT=.45,              // przerwa między owocami (s)
+ LIMIT=2;               // ile sekund owoc może wystawać nad linię
+
+const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('merge-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('merge-'+k,JSON.stringify(v))}catch{}}};
+const today=()=>{const d=new Date;return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+let W,HH,S,D,OX,OY,spr={};
+const fit=()=>{D=Math.min(devicePixelRatio||1,2.5);W=innerWidth;HH=innerHeight;C.width=W*D;C.height=HH*D;S=Math.min(W/380,HH/660);OX=W/2;OY=(HH-660*S)*.55+158*S;spr={}};
+addEventListener('resize',fit);fit();
+
+/* ---- dźwięk ---- */
+let ac,on=mem.get('snd',true);
+const tone=(f,t=.12,type='triangle',v=.18,to)=>{if(!on)return;try{ac??=new (window.AudioContext||webkitAudioContext);if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}};
+const buzz=p=>{if(on)try{navigator.vibrate?.(p)}catch{}};
+
+/* ---- stan gry ---- */
+let G,mode=mem.get('mode','free'),paused=false,T=0;
+const bk=()=>mode=='day'?'best-'+today():'best';
+const seed=()=>{if(mode!='day')return Math.random()*2**32>>>0;let h=2166136261;for(const c of today())h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rand=()=>{G.s=G.s+0x6D2B79F5>>>0;let t=G.s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/2**32};
+const pick=()=>{let r=rand()*100,i=0;while(i<4&&(r-=DROP[i])>=0)i++;return i};
+const mk=(k,x,y)=>({k,x,y,vx:0,vy:0,r:R[k],a:0,t:0,o:0});
+function fresh(){G={day:today(),s:seed(),f:[],fx:[],pts:0,x:0,wait:0,combo:0,ct:9,big:0,end:false,best:mem.get(bk(),0)};G.cur=pick();G.next=pick();hud();save();window.GRA=G}
+function save(){mem.set('save-'+mode,G.end?null:{day:G.day,s:G.s,cur:G.cur,next:G.next,pts:G.pts,big:G.big,f:G.f.map(f=>[f.k,+f.x.toFixed(1),+f.y.toFixed(1),+f.a.toFixed(2)])})}
+function load(){const v=mem.get('save-'+mode,null);if(!v||!Array.isArray(v.f)||(mode=='day'&&v.day!=today()))return fresh();fresh();Object.assign(G,{s:v.s,cur:v.cur,next:v.next,pts:v.pts,big:v.big,f:v.f.map(([k,x,y,a])=>Object.assign(mk(k,x,y),{a}))});hud();save()}
+const hud=()=>{$('pts').textContent=G.pts.toLocaleString('pl-PL');$('best').textContent=(mode=='day'?'Rekord dnia: ':'Rekord: ')+Math.max(G.best,G.pts).toLocaleString('pl-PL')};
+const lim=x=>{const m=BW/2-R[G.cur]-1;return Math.max(-m,Math.min(m,x))};
+function drop(){if(paused||G.end||G.wait>0)return;const f=mk(G.cur,lim(G.x)+(rand()-.5)*.6,-52);f.vy=120;G.f.push(f);G.cur=G.next;G.next=pick();G.wait=WAIT;tone(300,.09,'sine',.14,190);buzz(6);save()}
+function merge(a,b){
+ a.dead=b.dead=1;const x=(a.x+b.x)/2,y=(a.y+b.y)/2,k=a.k;G.combo=G.ct<1?G.combo+1:1;G.ct=0;
+ const p=(k+1)*(k+2)/2*Math.min(G.combo,5);let add=p;
+ if(k<R.length-1){const n=mk(k+1,x,y);n.r=R[k]*.95;n.vx=(a.vx+b.vx)/4;n.vy=Math.min(0,(a.vy+b.vy)/4)-40;n.a=a.a;G.f.push(n);if(k+1>G.big){G.big=k+1;if(k+1>4)G.fx.push({t:0,d:1.5,x:0,y:90,s:`${k+1==6?'Pierwsze':'Pierwszy'} ${NAME[k+1]}!`,big:1})}}
+ else add+=500; // dwa kokosy znikają
+ G.pts+=add;G.fx.push({t:0,d:.9,x,y,s:'+'+add+(G.combo>1?`  ×${Math.min(G.combo,5)}`:'')});
+ if(!calm)for(let i=0;i<8+k;i++){const an=Math.random()*7,v=80+Math.random()*(120+k*12);G.fx.push({t:0,d:.5,x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,c:COL[k],r:3+Math.random()*(2+k*.6)})}
+ tone(262*2**((k*2+Math.min(G.combo-1,5)*2)/12),.22,'triangle',.22);tone(140,.1,'sine',.14,80);buzz(10+k*4);hud()
+}
+function finish(){G.end=true;const rec=G.pts>G.best;if(rec)mem.set(bk(),G.pts);const p=mem.get('day',{}),k=today(),c=(p.d==k?p.c:0)+1;mem.set('day',{d:k,c});save();tone(240,.6,'sawtooth',.1,60);buzz([30,40,60]);
+ const g=G;setTimeout(()=>{if(g==G)sheet(rec?'Nowy rekord!':'Skrzynia pełna',`${G.pts.toLocaleString('pl-PL')} pkt. Największy owoc: ${NAME[G.big]}. To ${c}. runda dzisiaj.`,'Jeszcze raz')},900)}
+
+/* ---- fizyka: koła, impulsy, osobna korekta położenia ---- */
+const m=f=>f.r*f.r;
+function phys(h){
+ const F=G.f;for(const f of F){f.vy+=GR*h;f.vx*=1-.5*h;f.t+=h;if(f.r<R[f.k])f.r=Math.min(R[f.k],f.r+R[f.k]*2.2*h)}
+ const cs=[];
+ for(let i=0;i<F.length;i++){const a=F[i];if(a.dead)continue;
+  if(a.x-a.r<-BW/2)cs.push([a,null,-1,0,-BW/2-a.x+a.r]);if(a.x+a.r>BW/2)cs.push([a,null,1,0,a.x+a.r-BW/2]);if(a.y+a.r>BH)cs.push([a,null,0,1,a.y+a.r-BH]);
+  for(let j=i+1;j<F.length;j++){const b=F[j];if(b.dead||a.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,s=a.r+b.r,d2=dx*dx+dy*dy;if(d2>(s+1)*(s+1))continue;const d=Math.sqrt(d2)||.01;
+   if(a.k==b.k&&a.t>.09&&b.t>.09){merge(a,b);continue}if(d<s)cs.push([a,b,dx/d,dy/d,s-d])}}
+ for(let q=0;q<4;q++)for(const[a,b,nx,ny]of cs){ // normalna od a do b
+  if(a.dead||b?.dead)continue;const ia=1/m(a),ib=b?1/m(b):0,rx=(b?b.vx:0)-a.vx,ry=(b?b.vy:0)-a.vy,vn=rx*nx+ry*ny;if(vn>=0)continue;
+  const j=-vn*(vn<-90&&!q?1.18:1)/(ia+ib),tx=-ny,ty=nx,vt=rx*tx+ry*ty,jt=Math.max(-MU*j,Math.min(MU*j,-vt/(ia+ib))),px=nx*j+tx*jt,py=ny*j+ty*jt;
+  a.vx-=px*ia;a.vy-=py*ia;if(b){b.vx+=px*ib;b.vy+=py*ib}
+ }
+ for(const[a,b,nx,ny,p]of cs){if(a.dead||b?.dead||p<.15)continue;const ia=1/m(a),ib=b?1/m(b):0,c=(p-.15)*.25/(ia+ib);a.x-=nx*c*ia;a.y-=ny*c*ia;if(b){b.x+=nx*c*ib;b.y+=ny*c*ib}a.c=1;if(b)b.c=1}
+ for(const f of F){const v=Math.hypot(f.vx,f.vy);if(v>1300){f.vx*=1300/v;f.vy*=1300/v}f.x+=f.vx*h;f.y+=f.vy*h;f.a+=f.vx/f.r*h*(f.c?1:.3);f.c=0}
+ if(F.some(f=>f.dead))G.f=F.filter(f=>!f.dead);
+}
+let acc=0;
+function tick(dt){
+ T+=dt;for(const f of G.fx){f.t+=dt;if(f.c){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=500*dt}}G.fx=G.fx.filter(f=>f.t<f.d);
+ if(paused||G.end)return;G.wait=Math.max(0,G.wait-dt);G.ct+=dt;
+ acc+=dt;const h=1/480;while(acc>=h){phys(h);acc-=h}
+ for(const f of G.f)if(f.t>1&&f.y-f.r<0){f.o+=dt;if(f.o>LIMIT)return finish()}else f.o=0;
+}
+
+/* ---- rysowanie ---- */
+const COL=['#4c5fc4','#e03a68','#8fce3c','#ff9a2e','#8a3f8f','#d8323c','#ffb52e','#f0b429','#f2c879','#3fa552','#7a4a28'];
+const P=(c,f)=>{c.fillStyle=f;c.fill()},el=(c,x,y,a,b,f,r=0)=>{c.beginPath();c.ellipse(x,y,a,b,r,0,7);P(c,f)};
+const leaf=(c,x,y,l,w,r,f)=>{c.save();c.translate(x,y);c.rotate(r);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-w,-l*.5,0,-l);c.quadraticCurveTo(w,-l*.5,0,0);P(c,f);c.restore()};
+const deco=[ // wnętrze owocu, koło jednostkowe
+ c=>{for(let i=0;i<5;i++)leaf(c,0,-.62,.3,.13,i*1.257,'#2b3a8c')},
+ c=>{for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)el(c,x*.42+(y&1)*.2,y*.38,.2,.19,(x+y)&1?'#ee5a82':'#d22e5c');for(const r of[-1,-.35,.35,1])leaf(c,0,-.86,.4,.14,r+3.14,'#3f9a48')},
+ c=>{el(c,0,0,.86,.86,'#e9f7b8');for(let i=0;i<8;i++){c.save();c.rotate(i*.785);c.beginPath();c.moveTo(0,-.08);c.quadraticCurveTo(-.36,-.72,0,-.78);c.quadraticCurveTo(.36,-.72,0,-.08);P(c,'#b5e05a');c.restore()}},
+ c=>{for(let i=0;i<16;i++)el(c,Math.cos(i*2.4)*.055*i,Math.sin(i*2.4)*.055*i,.03,.03,'#e87f12');leaf(c,0,-.72,.42,.2,1.1,'#2f9450');el(c,0,-.74,.1,.07,'#4a7a2c')},
+ c=>{el(c,0,0,.86,.86,'#fbe9f2');el(c,0,0,.72,.72,'#ffc02e');for(let i=0;i<18;i++){const a=i*2.4,r=.15+.028*i;el(c,Math.cos(a)*r,Math.sin(a)*r,.045,.07,'#3b2a3a',a)}},
+ c=>{for(const r of[-.7,0,.7])leaf(c,0,-.78,.42,.17,r,'#b3232e');el(c,-.45,.5,.2,.14,'#e8565a',.6);el(c,.5,.4,.16,.1,'#e8565a',-.6)},
+ c=>{el(c,.4,.35,.85,.75,'#ff8a3c');el(c,.62,.5,.6,.55,'#f2643c');el(c,-.05,-.1,.7,.7,'#ffc13c');leaf(c,0,-.82,.5,.2,.9,'#2f9450')},
+ c=>{c.strokeStyle='#c07c14';c.lineWidth=.045;for(let i=-5;i<6;i++){c.beginPath();c.moveTo(i*.3-1,-1);c.lineTo(i*.3+1,1);c.moveTo(i*.3+1,-1);c.lineTo(i*.3-1,1);c.stroke()}},
+ c=>{c.strokeStyle='#fff0cc';c.lineWidth=.05;for(const k of[-.85,-.5,-.17,.17,.5,.85]){c.beginPath();c.ellipse(0,0,Math.abs(k),1,0,k<0?1.57:-1.57,k<0?4.71:1.57);c.stroke()}for(const k of[-.6,-.2,.2,.6]){c.beginPath();c.moveTo(-1,k);c.quadraticCurveTo(0,k+.15,1,k);c.stroke()}},
+ c=>{c.strokeStyle='#1f6e38';c.lineWidth=.13;for(const k of[-.8,-.42,0,.42,.8]){c.beginPath();for(let y=-10;y<=10;y++){const u=y/10,x=k*Math.sqrt(1-u*u*.98)+(y&1?.05:-.05);y==-10?c.moveTo(x,u):c.lineTo(x,u)}c.stroke()}},
+ c=>{c.strokeStyle='#9a6238';c.lineWidth=.03;for(let i=0;i<46;i++){const a=i*2.4,r=.14*Math.sqrt(i),x=Math.cos(a)*r,y=Math.sin(a)*r;c.beginPath();c.moveTo(x,y);c.lineTo(x+.09,y+.17);c.stroke()}for(const[x,y]of[[-.16,-.62],[.16,-.62],[0,-.42]])el(c,x,y,.09,.09,'#3a2210')}];
+function sprite(k){ // [ciało obracane, światło nieobracane]
+ if(spr[k])return spr[k];const r=R[k]*S*D,n=Math.ceil(r*3.2),mkc=fn=>{const v=document.createElement('canvas');v.width=v.height=n;const c=v.getContext('2d');c.translate(n/2,n/2);c.scale(r,r);fn(c);return v};
+ return spr[k]=[mkc(c=>{
+  if(k==7)for(const[x,q,l]of[[-.3,-.7,.5],[.3,.7,.5],[-.14,-.32,.62],[.14,.32,.62],[0,0,.66]])leaf(c,x,-.8,l,.16,q,q?'#2f9450':'#48b266');
+  c.beginPath();c.arc(0,0,1,0,7);P(c,COL[k]);c.save();c.clip();deco[k](c);c.restore();
+  const w=k==10||k==0||k==9?'#fff':'';if(w)for(const s of[-1,1])el(c,s*.3,.06,.155,.18,w);
+  for(const s of[-1,1]){el(c,s*.3,.08,.1,.13,'#2a1810');el(c,s*.3-.03,.03,.035,.04,'#fff');el(c,s*.52,.32,.12,.07,'#ff6f6f80')}
+  c.beginPath();c.arc(0,.24,.15,.25,2.9);c.strokeStyle='#2a1810';c.lineWidth=.06;c.lineCap='round';c.stroke()}),
+ mkc(c=>{c.beginPath();c.arc(0,0,1,0,7);c.arc(-.16,-.16,.98,7,0,true);c.save();c.clip('evenodd');c.beginPath();c.arc(0,0,1,0,7);P(c,'#3a10203d');c.restore();el(c,-.5,-.58,.24,.12,'#ffffff9c',-.75);c.beginPath();c.arc(0,0,.985,0,7);c.strokeStyle='#3a221030';c.lineWidth=.04;c.stroke()})]
+}
+function fruit(k,x,y,r,a){const[b,l]=sprite(k),s=r*1.6;X.save();X.translate(x,y);X.save();X.rotate(a);X.drawImage(b,-s,-s,s*2,s*2);X.restore();X.drawImage(l,-s,-s,s*2,s*2);X.restore()}
+function palm(x,y,s,f){X.save();X.translate(x,y);X.scale(s*f,s);X.lineCap='round';X.strokeStyle='#8a5a34';X.lineWidth=11;X.beginPath();X.moveTo(0,0);X.quadraticCurveTo(0,-80,34,-150);X.stroke();
+ for(const[a,c]of[[-3,'#0f7a55'],[-2.3,'#17976a'],[-1.3,'#17976a'],[-.5,'#0f7a55'],[.3,'#0b6446']]){X.fillStyle=c;const ex=34+Math.cos(a)*90,ey=-150+Math.sin(a)*56+26;X.beginPath();X.moveTo(34,-150);X.quadraticCurveTo((34+ex)/2,ey-60,ex,ey);X.quadraticCurveTo((34+ex)/2,ey-22,34,-150);X.fill()}el(X,28,-143,8,8,'#5b3719');el(X,43,-140,8,8,'#74482a');X.restore()}
+function draw(){
+ X.setTransform(D,0,0,D,0,0);const sea=OY+130*S,sand=OY+(BH-60)*S;let g=X.createLinearGradient(0,0,0,sea);g.addColorStop(0,'#3fb5d3');g.addColorStop(1,'#d8f3ea');X.fillStyle=g;X.fillRect(0,0,W,sea+1);
+ el(X,W*.72,OY-60*S,44*S,44*S,'#fff6cf');for(const[x,y,s]of[[.16,-20,1],[.9,40,.8],[.48,-120,.7]]){const u=((x+(calm?0:T*.004))%1.2-.1)*W,v=OY+y*S;for(const[a,b,c,d]of[[0,0,48,14],[-14,-12,20,16],[14,-15,25,19]])el(X,u+a*s*S,v+b*s*S,c*s*S,d*s*S,'#ffffffd0')}
+ el(X,W*.1,sea,110*S,34*S,'#6fbfc0');el(X,W*.95,sea,90*S,50*S,'#58aeb3');
+ g=X.createLinearGradient(0,sea,0,sand);g.addColorStop(0,'#1fa3b0');g.addColorStop(1,'#5fd0c8');X.fillStyle=g;X.fillRect(0,sea,W,sand-sea+30*S);
+ X.fillStyle='#fff';X.beginPath();X.moveTo(0,sand-6*S);X.quadraticCurveTo(W*.3,sand-26*S,W*.6,sand-8*S);X.quadraticCurveTo(W*.8,sand+6*S,W,sand-12*S);X.lineTo(W,HH);X.lineTo(0,HH);X.fill();
+ X.fillStyle='#ffe0a0';X.beginPath();X.moveTo(0,sand+2*S);X.quadraticCurveTo(W*.3,sand-18*S,W*.6,sand);X.quadraticCurveTo(W*.8,sand+14*S,W,sand-4*S);X.lineTo(W,HH);X.lineTo(0,HH);X.fill();
+ if(W/S>560){palm(OX-270*S,sand+40*S,1.7*S,1);palm(OX+280*S,sand+50*S,2*S,-1)}
+ X.save();X.translate(OX,OY);X.scale(S,S);
+ // skrzynia: tył
+ el(X,0,BH+20,206,16,'#c99b5299');X.fillStyle='#e9c78c';X.fillRect(-BW/2-4,0,BW+8,BH+4);X.fillStyle='#d9b172';for(let i=1;i<6;i++)X.fillRect(-BW/2-4,i*BH/6,BW+8,3);X.fillStyle='#b98b4c40';X.fillRect(-BW/2,0,14,BH);
+ // linia
+ const dg=G.f.reduce((v,f)=>Math.max(v,f.o),0);X.strokeStyle=dg>.3?`rgba(216,50,43,${calm?1:.6+.4*Math.sin(T*14)})`:'#a8743a';X.lineWidth=dg>.3?5:2.5;X.setLineDash([10,8]);X.beginPath();X.moveTo(-BW/2,0);X.lineTo(BW/2,0);X.stroke();X.setLineDash([]);
+ if(!G.end){const x=lim(G.x),r=R[G.cur];X.fillStyle='#ffffff80';X.fillRect(x-1.5,-52+r,3,BH+52-r);X.globalAlpha=G.wait>0?.45:1;fruit(G.cur,x,-52,r*(1-G.wait*.9),0);X.globalAlpha=1}
+ for(const f of G.f)fruit(f.k,f.x,f.y,f.r,f.a);
+ // skrzynia: rama
+ for(const x of[-BW/2-15,BW/2+1]){X.fillStyle='#a8692f';X.fillRect(x,-10,14,BH+24);X.fillStyle='#c98a48';X.fillRect(x,-10,5,BH+24);el(X,x+7,4,2.5,2.5,'#5b3719');el(X,x+7,BH-8,2.5,2.5,'#5b3719')}
+ X.fillStyle='#a8692f';X.fillRect(-BW/2-15,BH,BW+30,18);X.fillStyle='#c98a48';X.fillRect(-BW/2-15,BH,BW+30,6);
+ // następny owoc
+ X.fillStyle='#fff8e6';X.beginPath();X.arc(95,-116,27,0,7);X.fill();fruit(G.next,95,-116,Math.min(20,R[G.next]*.62),0);X.fillStyle='#083c49';X.font='600 15px "Baloo 2",sans-serif';X.textAlign='right';X.textBaseline='middle';X.fillText('Następny',62,-115);
+ // kolejność łączenia
+ for(let i=0;i<11;i++){X.globalAlpha=i<=Math.max(4,G.big)?1:.4;fruit(i,-165+i*33,BH+42,8+i*.55,0)}X.globalAlpha=1;
+ X.textAlign='center';for(const f of G.fx){const k=f.t/f.d;X.globalAlpha=1-k*k;if(f.s){X.font=`700 ${f.big?34:22}px "Baloo 2",sans-serif`;const y=f.y-k*(calm?0:46),x=Math.max(-120,Math.min(120,f.x));X.lineWidth=6;X.lineJoin='round';X.strokeStyle='#5b2f12';X.strokeText(f.s,x,y);X.fillStyle='#fff';X.fillText(f.s,x,y)}else el(X,f.x,f.y,f.r,f.r,f.c)}X.globalAlpha=1;
+ X.restore();
+}
+
+/* ---- sterowanie i menu ---- */
+let held=null;const aim=e=>{G.x=(e.clientX-OX)/S};
+C.addEventListener('pointerdown',e=>{if(paused||held!=null)return;held=e.pointerId;try{C.setPointerCapture(held)}catch{}aim(e)});
+C.addEventListener('pointermove',e=>{if(held==e.pointerId||(held==null&&e.pointerType=='mouse'))aim(e)});
+C.addEventListener('pointerup',e=>{if(held!=e.pointerId)return;held=null;aim(e);drop()});C.addEventListener('pointercancel',e=>{if(held==e.pointerId)held=null});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!G.end){paused?close():pause();return}if(paused||e.target.tagName=='BUTTON')return;if(e.key=='ArrowLeft')G.x=lim(G.x-14);else if(e.key=='ArrowRight')G.x=lim(G.x+14);else if(e.code=='Space'){if(!e.repeat)drop()}else return;e.preventDefault()});
+let sure=0;
+function sheet(h,p,go){paused=true;held=null;sure=0;$('h').textContent=h;$('p').textContent=p;$('go').textContent=go;$('new').textContent='Od nowa';$('new').hidden=G.end;$('copy').hidden=!G.end;$('copy').textContent='Kopiuj wynik';$('mode').textContent=mode=='day'?'Zagraj w trybie dowolnym':'Zagraj skrzynię dnia';lab();$('veil').hidden=false;$('go').focus({preventScroll:true})}
+const lab=()=>$('snd').textContent=on?'Wyłącz dźwięk':'Włącz dźwięk',close=()=>{paused=false;$('veil').hidden=true;C.focus({preventScroll:true})};
+const pause=()=>sheet('Kokosowy merge',mode=='day'?'Skrzynia dnia: dziś każdy dostaje owoce w tej samej kolejności.':'Połącz dwa takie same owoce w większy. Skrzynia nie może się przepełnić.','Graj dalej');
+$('menu').onclick=()=>{if(!G.end)pause()};
+$('go').onclick=()=>{if(G.end)fresh();close()};
+$('new').onclick=()=>{if(!sure){sure=1;$('new').textContent='Na pewno? Stracisz tę skrzynię';return}fresh();close()};
+$('mode').onclick=()=>{save();mode=mode=='day'?'free':'day';mem.set('mode',mode);load();close()};
+$('snd').onclick=()=>{on=!on;mem.set('snd',on);lab();tone(520)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(`Kokosowy merge${mode=='day'?', skrzynia dnia '+new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'}):''}: ${G.pts} pkt, największy owoc: ${NAME[G.big]}. Pobijesz?`);$('copy').textContent='Skopiowane'}catch{$('copy').textContent='Nie udało się skopiować'}};
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
+
+let last=0;const loop=t=>{const dt=Math.min(.034,(t-last)/1000||0);last=t;tick(dt);draw();requestAnimationFrame(loop)};
+load();if(!mem.get('seen',0)){mem.set('seen',1);G.fx.push({t:0,d:4,x:0,y:150,s:'Przesuń palcem i puść',big:1})}
+requestAnimationFrame(loop);
+}
+</script></body></html>
