@@ -9,3 +9,7 @@ android/local.properties
 .DS_Store
 *.apk
 *.zip
+*.aab
+*.p8
+*.p12
+*.mobileprovision

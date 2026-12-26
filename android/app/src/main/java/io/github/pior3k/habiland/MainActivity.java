@@ -1,4 +1,4 @@
-package pl.nawyki.roboczy;
+package io.github.pior3k.habiland;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

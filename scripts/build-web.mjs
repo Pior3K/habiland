@@ -12,6 +12,7 @@ swap(/initial-scale=1"/, 'initial-scale=1,viewport-fit=cover"');
 swap(/<\/head>/, `<link rel="stylesheet" href="native.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Habiland"><meta name="theme-color" content="#0b8f98">
 <script>window.PWA=true;navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.()</script></head>`);
 await writeFile('docs/index.html', h);
+await copyFile('src/prywatnosc.html', 'docs/prywatnosc.html');
 for (const n of [180, 192, 512]) await copyFile(`assets/icon-${n}.png`, `docs/icon-${n}.png`);
 await writeFile('docs/manifest.webmanifest', JSON.stringify({ name: 'Habiland', short_name: 'Habiland', lang: 'pl', start_url: './', scope: './', display: 'standalone', background_color: '#0b8f98', theme_color: '#0b8f98', icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }));
 await writeFile('docs/.nojekyll', '');

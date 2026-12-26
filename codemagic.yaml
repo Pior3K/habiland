@@ -1,0 +1,47 @@
+# Budowanie w chmurze, bez Maca. Instrukcja: sklep/INSTRUKCJA.md
+workflows:
+  ios:
+    name: iPhone (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: habiland
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: io.github.pior3k.habiland
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Zależności i strona
+        script: npm ci && npm run build && npx cap sync ios
+      - name: Numer kompilacji
+        script: sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $((PROJECT_BUILD_NUMBER + 10));/" ios/App/App.xcodeproj/project.pbxproj
+      - name: Podpisywanie
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Budowanie
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        # wgrywa do TestFlight dla Ciebie, bez wysyłania do oceny Apple
+        auth: integration
+
+  android:
+    name: Android (Google Play)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      android_signing:
+        - habiland
+      node: 24
+      java: 21
+    scripts:
+      - name: Zależności i strona
+        script: npm ci && npm run build && npx cap sync android
+      - name: Budowanie
+        script: cd android && ./gradlew bundleRelease --no-daemon
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
