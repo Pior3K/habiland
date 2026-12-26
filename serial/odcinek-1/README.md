@@ -1,12 +1,13 @@
 # Odcinek 1: „Piątak"
 
-Animacja rysowana kodem (Canvas 2D), 1080×1920, 24 kl./s, 1915 klatek.
+Animacja 3D w stylu anime (three.js + three-vrm, cieniowanie MToon), 1080×1920, 24 kl./s, 80 s.
 
-- `core.js`: postacie i dłonie, `bg.js`: tła, `scenes.js`: ujęcia, kamera, napisy
-- `lines.json`: kwestie, `tts.py`: głosy (Piper, polskie głosy gosia, darkman i mc_speech w `../dl/`)
-- `env.py`: czas kwestii i ruch ust (zapisuje `lines.js`)
-- `audio.py`: muzyka (FluidSynth + FluidR3_GM), efekty i miks do `mix.wav`
+- `chars.mjs`: postacie (przefarbowane i przebrane modele VRM), `sets.mjs`: plany (ulica, altanka, ogród), `film.mjs`: gra postaci, kamera, światło, napisy, ujęcia
+- `bg.js`, `core.js`: malowane tła i dym
+- `lines3.json` + `tts.py`: głosy (Supertonic 3 przez sherpa-onnx), `vo/`: wybrane duble, `env.py`: czas kwestii i ruch ust
+- `audio.py`: muzyka z nagranych próbek (Rhodes, pianino Knight z VCSL, perkusja z Sonic Pi), nagrane efekty i miks do `mix.wav`
 
-Podgląd klatek: `mkdir -p st && node render.js stills 3.3,52`
-Render: `node render.js seg 0 1915 obraz.mp4`, potem złożenie z `mix.wav` w ffmpeg.
-Potrzebne: Node z Playwright, ffmpeg, fluidsynth, Python (piper-tts, pedalboard, mido, scipy, soundfile).
+Poza repo (duże pliki, własne licencje): modele VRM w `vrm/` (HairSample_Male, AvatarSample_A/B/C, Sakurada_Fumiriya), `Xbot.glb` z przykładów three.js (bieg), próbki w `../src/` i `../sfx/`.
+
+Budowa: `npm i && mkdir -p bake st && npx esbuild film.mjs --bundle --format=iife --outfile=film.js`
+Podgląd klatek: `node render.js stills 3.3,52`, render: `node render.js seg 0 1920 obraz.mp4`, potem złożenie z `mix.wav` w ffmpeg.

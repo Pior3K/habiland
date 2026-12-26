@@ -1,0 +1,117 @@
+{
+"b1": [
+"B",
+"To była moja kawa.",
+1.0
+],
+"o1": [
+"B",
+"Ludzie mówią, że zmarnowałem życie.",
+1.05
+],
+"o2": [
+"B",
+"Spokojnie. Jeszcze nie skończyłem.",
+1.05
+],
+"k1": [
+"K",
+"Ej, Bolo! Robisz coś dzisiaj?",
+1.1
+],
+"b2": [
+"B",
+"Już robię.",
+0.95
+],
+"o3a": [
+"B",
+"Zero szefa.",
+1.0
+],
+"o3b": [
+"B",
+"Zero planów.",
+1.0
+],
+"o3c": [
+"B",
+"Zero stresu.",
+1.0
+],
+"o4": [
+"B",
+"Zero.",
+0.85
+],
+"m1": [
+"M",
+"O Boże, sorry! Myślałam, że jesteś...",
+1.15
+],
+"b3": [
+"B",
+"Że co?",
+1.0
+],
+"m2": [
+"M",
+"Nic, nic!",
+1.1
+],
+"b4": [
+"B",
+"Nie jestem bezdomny.",
+1.0
+],
+"m3": [
+"M",
+"Okej. To gdzie mieszkasz?",
+1.05
+],
+"b5": [
+"B",
+"To skomplikowane.",
+0.95
+],
+"m0": [
+"M",
+"Haha! <laugh>",
+1.0
+],
+"m4": [
+"M",
+"Dobra, to stawiam ci kawę. Jutro o siódmej, tutaj.",
+1.1
+],
+"b6": [
+"B",
+"Siódma... rano?",
+1.0
+],
+"m5": [
+"M",
+"A są dwie?",
+1.05
+],
+"b7": [
+"B",
+"O siódmej to ja się dopiero kładę.",
+1.0
+],
+"m6": [
+"M",
+"No to się nie kładź!",
+1.1
+],
+"o4s": [
+"B",
+"<sigh>",
+1.0
+],
+"o5": [
+"B",
+"To tylko kawa.",
+0.95
+]
+}
