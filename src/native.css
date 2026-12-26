@@ -1,0 +1,6 @@
+@import "@fontsource/baloo-2/latin-600.css";@import "@fontsource/baloo-2/latin-700.css";@import "@fontsource/baloo-2/latin-ext-600.css";@import "@fontsource/baloo-2/latin-ext-700.css";
+@import "@fontsource/nunito-sans/latin-400.css";@import "@fontsource/nunito-sans/latin-600.css";@import "@fontsource/nunito-sans/latin-700.css";@import "@fontsource/nunito-sans/latin-ext-400.css";@import "@fontsource/nunito-sans/latin-ext-600.css";@import "@fontsource/nunito-sans/latin-ext-700.css";
+body{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+nav{padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+dialog{padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}

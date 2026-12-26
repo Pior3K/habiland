@@ -1,0 +1,12 @@
+import { build } from 'esbuild';
+import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
+await rm('www', { recursive: true, force: true }); await mkdir('www');
+await build({ entryPoints: ['src/native.js', 'src/native.css'], bundle: true, minify: true, outdir: 'www', loader: { '.woff2': 'file', '.woff': 'file' }, target: ['es2022', 'safari16', 'chrome110'] });
+let h = await readFile('src/index.html', 'utf8');
+const swap = (a, b) => { if (!a.test(h)) throw new Error('Brak w stronie: ' + a); h = h.replace(a, () => b); };
+swap(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
+swap(/<meta name="claude:search"[^>]*>\n/, '');
+swap(/initial-scale=1"/, 'initial-scale=1,viewport-fit=cover"');
+swap(/<\/head>/, '<link rel="stylesheet" href="native.css"><script src="native.js"></script></head>');
+await writeFile('www/index.html', h);
+console.log('Gotowe: www/');
