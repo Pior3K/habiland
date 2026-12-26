@@ -52,6 +52,8 @@ const buzz=p=>{if(on)try{navigator.vibrate?.(p)}catch{}};
 
 /* ---- stan gry ---- */
 let G,mode=mem.get('mode','free'),paused=false,T=0;
+// największy owoc odkryty kiedykolwiek, wspólny dla obu trybów; 5 podstawowych widać od początku
+let found=Math.max(4,mem.get('found',4),...['free','day'].map(k=>mem.get('save-'+k,null)?.big||0)),foundT=-9;
 const bk=()=>mode=='day'?'best-'+today():'best';
 const seed=()=>{if(mode!='day')return Math.random()*2**32>>>0;let h=2166136261;for(const c of today())h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const rand=()=>{G.s=G.s+0x6D2B79F5>>>0;let t=G.s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/2**32};
@@ -66,7 +68,7 @@ function drop(){if(paused||G.end||G.wait>0)return;const f=mk(G.cur,lim(G.x)+(ran
 function merge(a,b){
  a.dead=b.dead=1;const x=(a.x+b.x)/2,y=(a.y+b.y)/2,k=a.k;G.combo=G.ct<1?G.combo+1:1;G.ct=0;
  const p=(k+1)*(k+2)/2*Math.min(G.combo,5);let add=p;
- if(k<R.length-1){const n=mk(k+1,x,y);n.r=R[k]*.95;n.vx=(a.vx+b.vx)/4;n.vy=Math.min(0,(a.vy+b.vy)/4)-40;n.a=a.a;G.f.push(n);if(k+1>G.big){G.big=k+1;if(k+1>4)G.fx.push({t:0,d:1.5,x:0,y:90,s:`${k+1==6?'Pierwsze':'Pierwszy'} ${NAME[k+1]}!`,big:1})}}
+ if(k<R.length-1){const n=mk(k+1,x,y);n.r=R[k]*.95;n.vx=(a.vx+b.vx)/4;n.vy=Math.min(0,(a.vy+b.vy)/4)-40;n.a=a.a;G.f.push(n);if(k+1>G.big){G.big=k+1;const nw=k+1>found;if(nw){found=k+1;foundT=T;mem.set('found',found);tone(523,.5,'triangle',.2,1046)}if(k+1>4)G.fx.push({t:0,d:1.5,x:0,y:90,s:nw?`Nowy owoc: ${NAME[k+1]}!`:`${k+1==6?'Pierwsze':'Pierwszy'} ${NAME[k+1]}!`,big:1})}}
  else add+=500; // dwa kokosy znikają
  G.pts+=add;G.fx.push({t:0,d:.9,x,y,s:'+'+add+(G.combo>1?`  ×${Math.min(G.combo,5)}`:'')});
  if(!calm)for(let i=0;i<8+k;i++){const an=Math.random()*7,v=80+Math.random()*(120+k*12);G.fx.push({t:0,d:.5,x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,c:COL[k],r:3+Math.random()*(2+k*.6)})}
@@ -151,7 +153,9 @@ function draw(){
  // następny owoc
  X.fillStyle='#fff8e6';X.beginPath();X.arc(95,-116,27,0,7);X.fill();fruit(G.next,95,-116,Math.min(20,R[G.next]*.62),0);X.fillStyle='#083c49';X.font='600 15px "Baloo 2",sans-serif';X.textAlign='right';X.textBaseline='middle';X.fillText('Następny',62,-115);
  // kolejność łączenia
- for(let i=0;i<11;i++){X.globalAlpha=i<=Math.max(4,G.big)?1:.4;fruit(i,-165+i*33,BH+42,8+i*.55,0)}X.globalAlpha=1;
+ {const n=found+(found<10?2:1),x0=-(n-1)*16.5,pop=calm?0:Math.max(0,1-(T-foundT)/.8);
+  for(let i=0;i<=found;i++)fruit(i,x0+i*33,BH+42,(8+i*.55)*(i==found?1+pop*1.2:1),0);
+  if(found<10){const x=x0+(n-1)*33;el(X,x,BH+42,13,13,'#c98a48');X.fillStyle='#fff8e6';X.font='700 19px "Baloo 2",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText('?',x,BH+43.5)}}
  X.textAlign='center';for(const f of G.fx){const k=f.t/f.d;X.globalAlpha=1-k*k;if(f.s){X.font=`700 ${f.big?34:22}px "Baloo 2",sans-serif`;const y=f.y-k*(calm?0:46),x=Math.max(-120,Math.min(120,f.x));X.lineWidth=6;X.lineJoin='round';X.strokeStyle='#5b2f12';X.strokeText(f.s,x,y);X.fillStyle='#fff';X.fillText(f.s,x,y)}else el(X,f.x,f.y,f.r,f.r,f.c)}X.globalAlpha=1;
  X.restore();
 }
