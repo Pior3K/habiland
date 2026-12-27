@@ -18,7 +18,7 @@ CO ZNAJDZIESZ W ŚRODKU
 • Nawyki, które budujesz, i te, które ograniczasz
 • Własne cele i kalendarz z porównaniem dni
 • Pięć planów ćwiczeń na siłownię i do domu, rozpisanych na 12 tygodni
-• 33 ćwiczenia z ruchomym rysunkiem, opisem krok po kroku i częstymi błędami
+• 43 ćwiczenia z ruchomym rysunkiem, w tym 13 na brzuch, opisem krok po kroku i częstymi błędami
 • Zapis ciężarów i powtórzeń oraz podpowiedź na następny trening
 • Plan biegania od marszu do 30 minut biegu, z odliczaniem i sygnałem
 • Porady, co i jak robić, żeby widzieć efekty, razem ze źródłami

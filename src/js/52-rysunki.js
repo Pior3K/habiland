@@ -1,15 +1,15 @@
 /* ---- rysunki ćwiczeń: figura z ruchomymi stawami ---- */
 // Poza: h biodro, t tułów (0 pionowo, 90 w prawo), n głowa względem tułowia, a/A dłoń bliższa/dalsza, f/F stopa bliższa/dalsza (punkt),
-// r/R ręka i l/L noga jako [udo lub ramię, podudzie lub przedramię] w stopniach (0 w dół, 90 w prawo, 180 w górę), o/O kąt stopy (+ palce w górę, − w dół), e/k strona zgięcia (1/−1)
+// u górna połowa tułowia, gdy plecy się zaokrąglają (bez tego tułów jest prosty), r/R ręka i l/L noga jako [udo lub ramię, podudzie lub przedramię] w stopniach (0 w dół, 90 w prawo, 180 w górę), o/O kąt stopy (+ palce w górę, − w dół), e/k strona zgięcia (1/−1)
 const SI=d=>Math.sin(d*Math.PI/180),CO=d=>Math.cos(d*Math.PI/180),J=(p,l,d)=>[p[0]+l*SI(d),p[1]+l*CO(d)];
 const IK=(a,b,l,s)=>{const x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||.01,m=Math.min(d,2*l-.05),h=Math.sqrt(l*l-m*m/4),u=x/d,v=y/d;return[[a[0]+u*m/2-v*h*s,a[1]+v*m/2+u*h*s],[a[0]+u*m,a[1]+v*m]]};
 const FA=[3,-1],shift=(p,o)=>p&&[p[0]+o[0],p[1]+o[1]];
 // ciało w jednej linii od kostki do barku: podpór, pompki
 const line=(f,s)=>{const x=s[0]-f[0],y=s[1]-f[1],d=Math.hypot(x,y),u=x/d,v=y/d;return{f,h:[f[0]+u*59.9,f[1]+v*59.9],t:Math.atan2(u,-v)*180/Math.PI}};
-function body(p){const h=p.h,s=[h[0]+35*SI(p.t),h[1]-35*CO(p.t)],g=p.t+(p.n||0),two=(R,q,pt,l,b)=>{if(q){const m=J(R,l,q[0]);return[m,J(m,q[2]||l,q[1])]}return IK(R,pt,l,b)};
+function body(p){const h=p.h,U=p.u??p.t,w=[h[0]+17.5*SI(p.t),h[1]-17.5*CO(p.t)],s=[w[0]+17.5*SI(U),w[1]-17.5*CO(U)],g=U+(p.n||0),two=(R,q,pt,l,b)=>{if(q){const m=J(R,l,q[0]);return[m,J(m,q[2]||l,q[1])]}return IK(R,pt,l,b)};
  const S2=shift(s,FA),H2=shift(h,FA),ar=two(s,p.r,p.a,20,p.e??1),AR=two(S2,p.R||!p.A&&p.r,p.A||shift(p.a,FA),20,p.E??p.e??1),lg=two(h,p.l,p.f,30,p.k??-1),LG=two(H2,p.L||!p.F&&p.l,p.F||shift(p.f,FA),30,p.K??p.k??-1);
  const ft=(q,o)=>[J(q,3.5,o-90),J(q,10.5,o+90)].map((z,i)=>[z[0]+2.2*SI(o),z[1]+2.2*CO(o)]),fo=p.o||0,Fo=p.O??fo;
- return{h,s,g,hd:[s[0]+15*SI(g),s[1]-15*CO(g)],a:[s,...ar],A:[S2,...AR],l:[h,...lg],L:[H2,...LG],o:ft(lg[1],fo),O:ft(LG[1],Fo)}}
+ return{h,w,s,g,hd:[s[0]+15*SI(g),s[1]-15*CO(g)],a:[s,...ar],A:[S2,...AR],l:[h,...lg],L:[H2,...LG],o:ft(lg[1],fo),O:ft(LG[1],Fo)}}
 const f1=n=>+n.toFixed(1),dP=q=>'M'+q.map(z=>f1(z[0])+' '+f1(z[1])).join('L'),mid=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 const mixP=(a,b,k)=>{const o={};for(const q in{...a,...b}){const x=a[q],y=b[q];o[q]=Array.isArray(x)&&Array.isArray(y)?x.map((v,i)=>v+(y[i]-v)*k):typeof x=='number'&&typeof y=='number'?x+(y-x)*k:x??y}return o};
 // sprzęt trzymany w ręce, na plecach lub na biodrach (punkt 0,0 = miejsce chwytu)
@@ -35,7 +35,7 @@ function figSVG(F,mode){const P=(F.p||[]).map((x,i)=>i?{...F.p[0],...x}:x),cyc=F
   gear=z=>(F.g||[]).filter(g=>(g[4]||'')==z).map(([k,p,x=0,y=0])=>gr(b=>shift(pt[p](b),[x,y]),GEAR[k])).join(''),cable=z=>F.w&&(F.wz||'')==z?ln('gc',b=>dP([F.w,shift(pt[F.wp||'a'](b),F.wo||[0,0])])):'';
  const limb=(q,k,far)=>k=='l'?ln('fs'+far,b=>dP([mid(b[q][0],b[q][1],.5),b[q][1],b[q][2]]))+ln('fo'+far,b=>dP(b[q=='l'?'o':'O']))+ln('fp'+far,b=>dP([b[q][0],mid(b[q][0],b[q][1],.62)])):ln('fa'+far,b=>dP(b[q]))+ln('ft2'+far,b=>dP([b[q][0],mid(b[q][0],b[q][1],.5)]));
  const rot=B.map(b=>f1(b.g)),head=gr(b=>b.hd,`<g transform="rotate(${rot[0]})">${still||rot.every(x=>x==rot[0])?'':`<animateTransform attributeName="transform" type="rotate" values="${rot.join(';')}" keyTimes="${kt}" dur="${dur}s" repeatCount="indefinite"/>`}${F.hf?'<path class="fn" d="M0 7V14"/><circle r="9.500" class="fh"/><path class="fx" d="M-9.700 0A9.700 9.700 0 0 1 9.700 0Q8-4 3-4.500-5-4-9.700 0z"/><path class="fe2" d="M-3.500 1.500v1M3.500 1.500v1"/>':'<path class="fn" d="M-1 7V14"/><circle r="9.500" class="fh"/><path class="fx" d="M8-5.500A9.700 9.700 0 1 0-5.500 8Q-6.500 3-3.500 0-1.500-3 1-2.500 6-2 8-5.500z"/><circle cx="5.200" cy="1" r="1.200" class="fe"/>'}</g>`);
- const T=ln('ft',b=>dP([b.h,b.s]))+ln('fq',b=>dP([b.h,mid(b.h,b.s,.2)]));
+ const T=ln('ft',b=>dP([b.h,b.w,b.s]))+ln('fq',b=>dP([b.h,mid(b.h,b.w,.4)]));
  return`<path d="M-20 139.500H220" class="gf"/>${still?(F.b||'').replace(/<animate[^>]*>/g,''):F.b||''}${cable('b')}${gear('b')}${limb('A','a','2')}${limb('L','l','2')}${gear('m')}${T}${head}${limb('l','l','')}${F.i||''}${cable('')}${limb('a','a','')}${gear('')}`}
 // figura z przodu: ręce lustrzanie, r = [ramię, przedramię]
 function frontSVG(F,mode){const P=F.q.map((x,i)=>i?{...F.q[0],...x}:x),still=mode!='ruch'||P.length<2;let fr,ks=[];if(still)fr=[mode=='start'?P[0]:P[F.th??P.length-1]];else{const f=frames(P),m=f.length-1,[a,b,c]=F.c?[.1,.36,.5]:[.08,.48,.58];fr=[f[0],...f,...[...f].reverse()];ks=[0,...f.map((_,i)=>a+(b-a)*i/m),...f.map((_,i)=>c+(1-c)*i/m)]}
