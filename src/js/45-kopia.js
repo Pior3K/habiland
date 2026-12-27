@@ -8,7 +8,7 @@ function parseB(t){const o=JSON.parse(t);if(o?.app!='habiland'||!Array.isArray(o
   else if(id[0]=='b')v={name:nm(d.name),cost:N(d.cost),date:isD(d.date)?d.date:day0,at,...(d.item?{item:T_(d.item,20)}:{})};
   else if(id[0]=='r')v={name:nm(d.name),cost:N(d.cost,1),at};
   else if(id[0]=='f')v=cleanF(d);
-  else if(id=='p-main'){v={world:T_(d.world,10),names:{},look:{}};for(const k in WORLD){if(d.names?.[k])v.names[k]=T_(d.names[k],20);if(d.look?.[k])v.look[k]=Math.round(N(d.look[k],0,9))}if(/^[a-z0-9]{6,24}$/.test(d.fid))v.fid=d.fid;if(d.nick)v.nick=T_(d.nick,20);v.ob=1;if(d.names?.dom)v.names.dom=T_(d.names.dom,20);if(d.gd)v.gd=1;if(isD(d.chk))v.chk=d.chk;if(d.house)v.house={w:[0,1,2,3,4].map(i=>int(d.house.w?.[i]??i,0,4)),r:int(d.house.r,0,4)};if(Array.isArray(d.time))v.time=[Math.round(N(d.time[0],0,3)),Math.round(N(d.time[1],0,2))];if(d.rem&&/^\d\d:\d\d$/.test(d.rem.t))v.rem={on:!!d.rem.on,t:d.rem.t}}
+  else if(id=='p-main'){v={world:T_(d.world,10),names:{},look:{}};for(const k in WORLD){if(d.names?.[k])v.names[k]=T_(d.names[k],20);if(d.look?.[k])v.look[k]=Math.round(N(d.look[k],0,9))}if(/^[a-z0-9]{6,24}$/.test(d.fid))v.fid=d.fid;if(d.nick)v.nick=T_(d.nick,20);v.ob=1;if(d.names?.dom)v.names.dom=T_(d.names.dom,20);if(d.gd)v.gd=1;if(isD(d.chk))v.chk=d.chk;if(d.house)v.house={w:[0,1,2,3,4].map(i=>int(d.house.w?.[i]??i,0,4)),r:int(d.house.r,0,4)};if(Array.isArray(d.time))v.time=[Math.round(N(d.time[0],0,4)),Math.round(N(d.time[1],0,2))];if(d.rem&&/^\d\d:\d\d$/.test(d.rem.t))v.rem={on:!!d.rem.on,t:d.rem.t}}
   else if(id[0]=='w')v=cleanW(d);
   else if(id[0]=='q')v=cleanQ(d);
   else if(id[0]=='u')v=cleanD(d);

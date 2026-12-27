@@ -16,6 +16,12 @@ const phOf=w=>{const c=w>12?(w-13)%10+3:w;return PH.find(p=>c<=p.b)},setsBy=(n,i
 const SIDE=['wykroki','wykrokbw','bulgar','wioslo','bokdeska'];
 // szacowany czas: serie, przerwy, zmiana stanowiska, rozgrzewka i wyciszenie
 const minOf=(L,home)=>Math.round((L.reduce((n,[id,s,lo,hi,r])=>n+s*((sek(id)?hi:(lo+hi)*1.75)*(SIDE.includes(id)?2:1)+r)+(home?40:75),0)/60+(home?9:12))/5)*5;
+// trening na wybrany czas: najpierw mniej serii, potem mniej ćwiczeń (najważniejsze są na początku); gdy czasu jest więcej, dochodzą serie
+function fitT(L,home,m,more){if(!m)return L;L=L.map(e=>[...e]);const t=()=>minOf(L,home),core=e=>+Object.hasOwn(CORE,e[0]),cut=n=>{for(let i=L.length;i--;)if(L[i][1]>n){L[i][1]--;return true}return false},
+ drop=n=>{if(L.length<=n)return false;const C=L.map(core),nc=C.reduce((a,b)=>a+b),i=C.lastIndexOf(nc>1?1:0);L.splice(i<0?L.length-1:i,1);return true};
+ while(t()>m&&(cut(3)||drop(5)||cut(2)||drop(3)||cut(1)||drop(2)));
+ if(more)for(;;){const i=L.reduce((b,e,j)=>e[1]<5&&(b<0||e[1]<L[b][1])?j:b,-1);if(i<0)break;L[i][1]++;if(t()>m){L[i][1]--;break}}
+ return L}
 const planMin=k=>{const m=PLANS[k].w.map(w=>minOf(w[1],PLANS[k].home));return[Math.min(...m),Math.max(...m)]},minT=([a,b])=>a==b?`${a} min`:`${a}–${b} min`;
 const WUP={gym:['Rower, orbitrek albo szybki marsz: 3–5 minut.','Krążenia ramion: 10 w przód i 10 w tył.','Powolne przysiady bez ciężaru: 10.','Skłony z prostymi plecami, biodra idą w tył: 8.','Przed dwoma pierwszymi ćwiczeniami zrób lżejsze serie. Ciężar podpowiem przy ćwiczeniu.'],home:['Marsz w miejscu albo po schodach: 2–3 minuty.','Krążenia ramion: 10 w przód i 10 w tył.','Powolne przysiady bez ciężaru: 10.','Skłony z prostymi plecami, biodra idą w tył: 8.','Pierwszą serię pierwszego ćwiczenia zrób lżej.']};
 const COOL=['Maszeruj spokojnie 3–5 minut, aż oddech się uspokoi.','Dla chętnych, po 30 sekund na stronę: przyciągnij piętę do pośladka (przód uda), oprzyj wyprostowaną nogę na podwyższeniu (tył uda), oprzyj przedramię o futrynę i zrób lekki skręt tułowia (klatka).'];
