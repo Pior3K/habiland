@@ -30,6 +30,7 @@ button svg{display:block;width:24px;height:24px;margin:auto}
 #mini{pointer-events:auto;border-radius:20px;cursor:pointer}
 #kom{position:absolute;left:0;right:0;top:25%;text-align:center;font-weight:800;font-size:38px;line-height:1.05;padding:0 16px;-webkit-text-stroke:7px #14222e;paint-order:stroke fill;text-shadow:none}
 #kom small{display:block;font-size:20px;margin-top:4px;-webkit-text-stroke-width:5px}
+#kom.licz{top:11.5%;font-size:66px;-webkit-text-stroke-width:10px}
 #kom.in{animation:wsk .28s cubic-bezier(.2,1.6,.4,1)}
 #pred{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#pred small{font-size:14px;font-weight:600;margin-left:4px}
 @keyframes wsk{from{transform:scale(.5);opacity:0}}@keyframes wjazd{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
@@ -75,7 +76,7 @@ button svg{display:block;width:24px;height:24px;margin:auto}
 #zl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}#zl button{display:flex;align-items:center;gap:7px;padding:4px 7px;text-align:left;font-size:14px;line-height:1.1}#zl button:disabled{background:none;cursor:default}#zl [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--teal);background:#fff}#zl svg{width:26px;height:26px;flex:none;margin:0}#zl small{display:block;font-size:12px;color:var(--sz)}
 .sty{text-align:left;color:var(--sz);font-size:14px;margin:4px 2px 0;line-height:1.25}
 @media(max-height:660px){#karta{padding:12px}#karta h1{font-size:26px;margin-bottom:2px}#karta p{margin:3px 0 8px}.duze{margin:0}.duze svg{width:38px;height:38px}.wyn{gap:3px;margin:6px 0 8px}.wyn li{padding:1px 10px}.rz{margin-top:8px}.rada{padding:7px 10px;font-size:14px}#zad svg{width:23px;height:23px}#zad{gap:4px 8px}#panel{gap:7px;padding:9px}.seg button{min-height:40px}#trasy canvas{width:50px;height:38px}.go{min-height:54px;font-size:22px}#garaz canvas{height:50px;width:88px}}
-@media(orientation:landscape) and (max-height:560px){#menu{flex-direction:row;align-items:stretch}#gora{flex:1;flex-wrap:wrap;align-content:flex-start}#logo{position:static;order:3;width:100%;margin-top:6vh;font-size:15vh}#panel{align-self:center;margin:8px;max-height:calc(100% - 16px);overflow:auto}#poz{font-size:42px}#kom{top:16%;font-size:30px}}
+@media(orientation:landscape) and (max-height:560px){#menu{flex-direction:row;align-items:stretch}#gora{flex:1;flex-wrap:wrap;align-content:flex-start}#logo{position:static;order:3;width:100%;margin-top:6vh;font-size:15vh}#panel{align-self:center;margin:8px;max-height:calc(100% - 16px);overflow:auto}#poz{font-size:42px}#kom{top:28%;font-size:30px}#kom.licz{top:5%;font-size:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <canvas id="c" tabindex="-1" aria-label="Tor. Lewa połowa ekranu skręca w lewo, prawa w prawo, obie naraz hamują. Na klawiaturze strzałki i spacja."></canvas>
@@ -170,7 +171,7 @@ const MAPY=[{
  K:{sea:['#1273a6','#1787b4','#209fc3','#36b7cb','#67d2d2','#a9ebe0'],sand:'#f7dfa4',sandD:'#ecca88',wet:'#d9b67c',trawa:'#93cf5e',trawaD:'#7fbf4f',trawaL:'#aadd72',las:'#5fa646',lasD:'#4a8f3c'},
  lad:[[560,1300],[950,560],[1850,400],[2700,620],[3500,360],[4500,480],[5300,1050],[5580,1950],[5380,2560],[4960,2700],[4480,2660],[4130,2950],[4110,3420],[4420,3760],[4900,3800],[5420,3760],[5480,4450],[5000,5180],[4200,5560],[3250,5420],[2350,5640],[1300,5500],[640,5000],[380,4150],[600,3300],[400,2350]],
  jeziora:[[[2180,1560],[2480,1500],[2700,1680],[2620,1900],[2340,1930],[2140,1780]]],
- rzeka:{w:92,p:[[2560,1850],[2720,2320],[3150,2440],[3300,2840],[3750,2980],[4180,3170]]},
+ rzeka:{w:92,p:[[2560,1850],[2650,2420],[3080,2570],[3330,2850],[3750,2980],[4180,3170]]},
  pkt:{a1:[1400,4980,250],a2:[2350,5150,420],a3:[3080,4800,330],a4:[3720,5120,300],a5:[4500,4960,230],a6:[4830,4400,260],a7:[4720,3960,420],a8:[4720,2520,420],a9:[5080,2020,260],a10:[4760,1200,190],a11:[3960,860,240],a12:[3480,1460,130],a13:[2820,960,220],a14:[2020,800,380],a15:[1240,1040,240],a16:[880,1850,210],a17:[1290,2480,140],a18:[850,3040,210],a19:[1080,3680,230],a20:[830,4400,250],
   j1:[1880,2230,130],j2:[2040,2880,105],j3:[2640,2800,170],j4:[2900,2060,115],j5:[3330,2020,160],
   k1:[2420,3330,200],k2:[3020,3700,160],k3:[2800,4270,210],m1:[1640,3560,140],m2:[1960,3990,130],m4:[2460,3800,190],m3:[1860,4500,150],
@@ -266,17 +267,22 @@ function zbuduj(m){
  // drogi i trasy
  const typ={};for(const[t,p]of m.drogi){const q=p.split(' ');q.forEach((a,i)=>{if(i){typ[q[i-1]+a]=t;typ[a+q[i-1]]=t}})}
  for(const t of m.trasy){const q=t.p.split(' ');t.nazwa=t.n;Object.assign(t,linia(q.map(a=>m.pkt[a]||brak(a)),1,i=>typ[q[i]+q[(i+1)%q.length]]||brak(q[i]+q[(i+1)%q.length])));t.nr=m.trasy.indexOf(t);t.m=m}
- const dr=m.drogi.map(([t,p])=>linia(p.split(' ').map(a=>m.pkt[a]||brak(a)),0,()=>t)),lin=m.trasy.concat(dr);for(const t of m.trasy)przesunStart(t,dr);
+ const dr=m.drogi.map(([t,p])=>{const q=p.split(' ').map(a=>m.pkt[a]||brak(a)),z=q.length>2&&q[0]==q[q.length-1];if(z)q.pop();return Object.assign(linia(q,z?1:0,()=>t),{q:p.split(' ')})});m.trasy.forEach((t,i)=>przesunStart(t,dr,m.trasy.slice(0,i)));
+ // końce dróg, którymi i tak biegnie trasa, przycinamy: trasa ma tam ładny łuk, a prosta droga wystawałaby rogiem
+ const odc=new Set;for(const t of m.trasy){const q=t.p.split(' ');q.forEach((a,i)=>{const b=q[(i+1)%q.length];odc.add(a+' '+b);odc.add(b+' '+a)})}
+ for(const l of dr){if(l.zam)continue;const q=l.q,pol=(a,b)=>odc.has(a+' '+b)?Math.floor(hyp(m.pkt[a][0]-m.pkt[b][0],m.pkt[a][1]-m.pkt[b][1])/2/l.ds):0,a=pol(q[0],q[1]),b=l.n-pol(q[q.length-1],q[q.length-2]);if(b-a>=l.n)continue;for(const k of['X','Y','A','C','T'])l[k]=l[k].slice(a,Math.max(a,b));l.n=Math.max(0,b-a);l.at=i=>cl(i,0,l.n-1)}
+ const lin=m.trasy.concat(dr.filter(l=>l.n>4));
  // siatka próbek: do szukania najbliższej drogi i pomijania powtórek
  const G=m.gr=new Map,kl=(x,y)=>Math.floor(x/64)*1000+Math.floor(y/64);
  const wokol=(x,y,d,f)=>{const a=Math.floor((x-d)/64),b=Math.floor((x+d)/64),e=Math.floor((y+d)/64);for(let i=a;i<=b;i++)for(let j=Math.floor((y-d)/64);j<=e;j++){const q=G.get(i*1000+j);if(q)for(const s of q)f(s)}};
- lin.forEach((l,k)=>{l.dup=[];for(let i=0;i<l.n;i++){let d=0;wokol(l.X[i],l.Y[i],8,s=>{if(s.t==l.T[i]&&hyp(s.x-l.X[i],s.y-l.Y[i])<8)d=1});l.dup.push(d)}
+ lin.forEach((l,k)=>{l.dup=[];l.odst=[];for(let i=0;i<l.n;i++){let d=0,o=9;wokol(l.X[i],l.Y[i],8,s=>{const x=s.x-l.X[i],y=s.y-l.Y[i];if(s.t==l.T[i]&&hyp(x,y)<8){d=1;o=Math.min(o,Math.abs(x*Math.sin(s.a)-y*Math.cos(s.a)))}});l.dup.push(d);l.odst.push(o)}
   for(let i=0;i<l.n;i++){const s={x:l.X[i],y:l.Y[i],a:l.A[i],t:l.T[i],w:DROGA[l.T[i]].w,k},q=kl(s.x,s.y);G.has(q)?G.get(q).push(s):G.set(q,[s])}});
  m.odDrogi=(x,y,max=260)=>{let b=max;wokol(x,y,max,s=>{const d=hyp(s.x-x,s.y-y)-s.w;if(d<b)b=d});return b}; // odległość od skraju najbliższej drogi
  m.naDroge=(x,y)=>{let b=1e9,o=null;for(let r=200;r<1700&&!o;r*=2)wokol(x,y,r,s=>{const d=hyp(s.x-x,s.y-y);if(d<b){b=d;o=s}});return o};
  // kawałki dróg do rysowania
  m.kaw=[];lin.forEach((l,k)=>{const n=l.zam?l.n+1:l.n;let i=0;while(i<n){const a=l.at(i);if(l.dup[a]){i++;continue}const t=l.T[a];let j=i;while(j+1<n&&!l.dup[l.at(j+1)]&&l.T[l.at(j+1)]==t)j++;
-   for(let u=i-1;u<j+1;u+=24){const e=Math.min(j+1,u+25),P=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let v=u;v<=e;v++){const b=l.at(v);if(!l.zam&&(v<0||v>=n))continue;P.push([l.X[b],l.Y[b]]);x0=Math.min(x0,l.X[b]);y0=Math.min(y0,l.Y[b]);x1=Math.max(x1,l.X[b]);y1=Math.max(y1,l.Y[b])}if(P.length>1)m.kaw.push({t,P,p:pathOf(P),x0,y0,x1,y1,s:u*l.ds,w:DROGA[t].w})}i=j+1}});
+   let u0=i-1,e1=j+1;while(i-u0<34&&l.dup[l.at(u0)]&&l.odst[l.at(u0)]>.5)u0--;while(e1-j<34&&l.dup[l.at(e1)]&&l.odst[l.at(e1)]>.5)e1++; // zaczynamy tam, gdzie drogi jeszcze się pokrywają, inaczej na krawędzi zostaje uskok
+   for(let u=u0;u<e1;u+=24){const e=Math.min(e1,u+25),P=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let v=u;v<=e;v++){const b=l.at(v);if(!l.zam&&(v<0||v>=n))continue;P.push([l.X[b],l.Y[b]]);x0=Math.min(x0,l.X[b]);y0=Math.min(y0,l.Y[b]);x1=Math.max(x1,l.X[b]);y1=Math.max(y1,l.Y[b])}if(P.length>1)m.kaw.push({t,P,p:pathOf(P),x0,y0,x1,y1,s:u*l.ds,w:DROGA[t].w})}i=j+1}});
  // środkowe pasy i krawężniki: nie na skrzyżowaniach
  m.pasy=[];m.kraw=[];lin.forEach((l,k)=>{const n=l.zam?l.n+1:l.n,ok=[];for(let i=0;i<l.n;i++){let c=!l.dup[i];const nx=-Math.sin(l.A[i]),ny=Math.cos(l.A[i]),w=DROGA[l.T[i]].w;if(c)wokol(l.X[i],l.Y[i],w+44,s=>{if(s.k!=k&&c){const dx=s.x-l.X[i],dy=s.y-l.Y[i];if(Math.abs(dx*nx+dy*ny)>7&&hyp(dx,dy)<w+44){let ta=0;for(let u=-14;u<15&&!ta;u++){const q=l.at(i+u);if(hyp(l.X[q]-s.x,l.Y[q]-s.y)<9)ta=1}if(!ta)c=0}}});ok.push(c)}l.ok=ok;
   if(!l.zam&&k>=m.trasy.length)for(let i=0;i<8;i++)ok[i]=ok[l.n-1-i]=0;
@@ -303,9 +309,11 @@ function zbuduj(m){
  for(const t of m.trasy){liniaWyscigowa(t);t.zak=zakrety(t)}
  obiekty(m,R);
  m.gotowa=1;return m}
-function przesunStart(t,dr){ // start na prostej, z dala od skrzyżowań: szukamy najlepszego miejsca i obracamy numerację próbek
+function przesunStart(t,dr,wcz){ // start na prostej, z dala od skrzyżowań: szukamy najlepszego miejsca i obracamy numerację próbek
  const n=t.n,q=i=>((i%n)+n)%n;let b=0,bk=1e9;for(let i=0;i<n;i+=3){let k=Math.min(i,n-i)/n*.9;for(let u=-28;u<=16;u++){k+=Math.abs(t.C[q(i+u)])*t.ds;if(t.T[q(i+u)]!=t.T[i])k+=.05}if(k>=bk)continue;const w=DROGA[t.T[i]].w+20;
   for(const z of[-1,1]){const x=t.X[i]-Math.sin(t.A[i])*w*z,y=t.Y[i]+Math.cos(t.A[i])*w*z;for(const l of dr)for(let j=0;j<l.n;j+=2)if(Math.abs(l.X[j]-x)<110&&Math.abs(l.Y[j]-y)<110&&hyp(l.X[j]-x,l.Y[j]-y)<DROGA[l.T[j]].w+13)k+=1}if(k<bk){bk=k;b=i}}
+ // dwie trasy na tej samej prostej mają wspólną linię startu
+ for(const p of wcz)for(let u=-40;u<=40;u++){const i=q(b+u);if(hyp(t.X[i]-p.X[0],t.Y[i]-p.Y[0])<=t.ds*.6&&Math.cos(t.A[i]-p.A[0])>.98){b=i;u=99}}
  if(b)for(const p of['X','Y','A','C','T']){const a=t[p],o=a.slice();for(let i=0;i<n;i++)a[i]=o[q(i+b)]}}
 const brak=a=>{throw new Error('Mapa: brak punktu albo drogi '+a)};
 const odsunJeden=(P,i,d)=>{const n=P.length,p=P[i],a=P[(i+n-1)%n],b=P[(i+1)%n],l=hyp(b[0]-a[0],b[1]-a[1])||1;return[p[0]+(b[1]-a[1])/l*d,p[1]-(b[0]-a[0])/l*d]};
@@ -321,11 +329,13 @@ function obiekty(m,R){
  const blisko=(x,y,r)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of S.get(kl(x+i*200,y+j*200))||[])if(hyp(o.x-x,o.y-y)<(o.m||o.c||12)+r)return 1};
  const daj=m.daj=(o,na,od=16)=>{ // na: dozwolone nawierzchnie
   if(na&&!na.includes(m.naw(o.x,o.y)))return;const r=o.m||o.c||12;if(od!=null&&m.odDrogi(o.x,o.y)<r+od||na&&blisko(o.x,o.y,r))return;m.ob.push(o);const q=kl(o.x,o.y);S.has(q)?S.get(q).push(o):S.set(q,[o]);return o};
+ // po zewnętrznej ostrych zakrętów zostaje wolne pobocze: szerszy wyjazd nie kończy się na drzewie
+ const pob=[];for(const t of m.trasy)for(const z of t.zak)if(Math.abs(z.k)>.7)for(let i=Math.round(z.len*.3);i<z.len+14;i+=2){const q=t.at((z.i+i)%t.n),b=(DROGA[t.T[q]].w+34)*-Math.sign(z.k);pob.push([t.X[q]-Math.sin(t.A[q])*b,t.Y[q]+Math.cos(t.A[q])*b])}
  const los=(a,b)=>a+R()*(b-a),wyb=a=>a[R()*a.length|0];
  for(const o of m.stale||[]){let{x,y}=o;if(o.t=='stragan'||o.t=='choinka')for(let i=0;i<220&&(m.odDrogi(x,y,200)<(o.t=='choinka'?84:50)||m.naw(x,y)<2);i++){const a=i*.9,r=5*Math.sqrt(i)*3;x=o.x+Math.cos(a)*r;y=o.y+Math.sin(a)*r}daj({s:1,o:0,...o,x,y},null,null)}
  // domy wzdłuż ulic
  if(m.miasto)for(const d of m.miasto.dr){const l=linia(d.split(' ').map(a=>m.pkt[a]),0,()=>'bruk');for(let i=8;i<l.n-6;i+=5+(R()*4|0))for(const z of[1,-1]){const a=l.A[i],w=los(84,118),h=los(66,86),dd=70+h/2+los(8,26),x=l.X[i]-Math.sin(a)*dd*z,y=l.Y[i]+Math.cos(a)*dd*z;
-   if([[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([p,q])=>{const u=x+Math.cos(a)*p*w/2-Math.sin(a)*q*h/2,v=y+Math.sin(a)*p*w/2+Math.cos(a)*q*h/2;return m.naw(u,v)<2||m.odDrogi(u,v)<10}))continue;
+   if([[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([p,q])=>{const u=x+Math.cos(a)*p*w/2-Math.sin(a)*q*h/2,v=y+Math.sin(a)*p*w/2+Math.cos(a)*q*h/2;return m.naw(u,v)<2||m.odDrogi(u,v)<10})||m.trasy.some(t=>[-1,1].some(z=>{const b=(DROGA[t.T[0]].w+20)*z;return hyp(t.X[0]-Math.sin(t.A[0])*b-x,t.Y[0]+Math.cos(t.A[0])*b-y)<hyp(w,h)/2+18})))continue;
    daj({t:'dom',x,y,o:a+(z>0?0:Math.PI),w,h,H:los(46,74),k:R()*6|0,m:hyp(w,h)/2*.86,...m.dom},[2,3,9,10,12],null)}}
  // skocznie, bramy startowe i kibice
  m.skocz=(m.skocznie||[]).map(o=>{const d=o.a==null?m.naDroge(o.x,o.y):null,q={t:'skocznia',s:1,l:74,w:42,k:.52,...o,x:d&&!o.obok?d.x:o.x,y:d&&!o.obok?d.y:o.y,o:(o.a??d.a)+(o.tyl?Math.PI:0),m:60};q.C=Math.cos(q.o);q.N=Math.sin(q.o);daj(q,null,null);return q});
@@ -334,7 +344,7 @@ function obiekty(m,R){
  for(const d of m.lampy||[]){const l=linia(d.split(' ').map(a=>m.pkt[a]),0,()=>'bruk');for(let i=7,z=1;i<l.n-4;i+=17,z=-z){const w=m.naDroge(l.X[i],l.Y[i]).w+15,x=l.X[i]-Math.sin(l.A[i])*w*z,y=l.Y[i]+Math.cos(l.A[i])*w*z;if(m.odDrogi(x,y,60)>10&&m.naw(x,y)>1)daj({t:'lampa',s:1,x,y,o:l.A[i]-z*Math.PI/2,m:9},[2,3,9,10,12],null)}}
  // palmy na plaży
  for(let i=0;i<m.L.length;i+=2){const q=odsunJeden(m.L,i,-los(34,m.plaza+40));if(R()<.62)drzewo(q[0]+los(-30,30),q[1]+los(-30,30),'plaza')}
- function drzewo(x,y,g){const r=R(),t=m.drzewa[g](r,R(),m.naw(x,y));return daj({x,y,o:R()*6.28,k:R()*3|0,...t},m.podlozeDrzew||[2,3,10,12],14)}m.drzewo=drzewo;
+ function drzewo(x,y,g){const r=R(),t=m.drzewa[g](r,R(),m.naw(x,y));if(pob.some(p=>Math.abs(p[0]-x)<56&&Math.abs(p[1]-y)<56&&hyp(p[0]-x,p[1]-y)<56))return;return daj({x,y,o:R()*6.28,k:R()*3|0,...t},m.podlozeDrzew||[2,3,10,12],14)}m.drzewo=drzewo;
  for(const[x,y,r,ge=1]of m.lasy||[]){const n=r*r*Math.PI/(88*88)*ge;for(let i=0;i<n;i++){const a=R()*TAU,d=Math.sqrt(R())*r;drzewo(x+Math.cos(a)*d,y+Math.sin(a)*d,'las')}}
  for(let i=0;i<(m.luzem??420);i++)drzewo(R()*W,R()*W,'luz');
  // rzeczy do potrącenia: pachołki na zakrętach, skrzynki przy ulicach, piłki i parasole na plaży
@@ -390,10 +400,15 @@ function rysujKafel(c,m,x0,y0,s,q,det=1){
  // kra na morzu
  if(m.kry&&det)for(let i=0;i<m.L.length;i+=3)for(let u=0;u<3;u++){const a=rnd(i,u+3),[x,y]=odsunJeden(m.L,i,70+rnd(u,i)*300),R=12+a*34;if(x<x0-60||x>x0+s+60||y<y0-60||y>y0+s+60||m.naw(x,y)>1||m.odDrogi(x,y,90)<R+10)continue;for(const[d,f]of[[5,'#0f2c5040'],[0,'#eaf5fc']]){c.beginPath();for(let k=0;k<7;k++){const t=k*TAU/7+a,q=R*(.75+rnd(i+k,u)*.4);c.lineTo(x+d+Math.cos(t)*q,y+d+Math.sin(t)*q*.8)}c.closePath();c.fillStyle=f;c.fill()}}
  // jeziora i rzeki
+ // kolejność: brzegi rzek, brzegi jezior, woda rzek, na końcu woda jezior, dzięki temu ujście nie ma obwódki
+ const rz=f=>{c.save();c.clip(m.brzeg);c.lineCap='round';m.rz.forEach(f);c.restore()};
+ rz(r=>{st(r.p,r.w+44,r.id==13?K.skorupa:K.trawaD);st(r.p,r.w+24,r.id==13?K.skorupaL:K.sandD)});
  for(const j of m.jez)if(j.id==11){st(j.p,34,K.trawaL);c.fillStyle=K.lod;c.fill(j.p);c.save();c.clip(j.p);st(j.p,150,K.lod2);st(j.p,60,K.lod3);c.lineCap='round';if(det)for(let i=0;i<150;i++){const x=j.P[0][0]-300+rnd(i,1)*2300,y=j.P[0][1]-400+rnd(i,2)*1900;if(x<x0-80||x>x0+s+80||y<y0-80||y>y0+s+80)continue;c.strokeStyle='#ffffff';c.globalAlpha=.55;c.lineWidth=2;c.beginPath();let a=rnd(i,3)*6.3,u=x,v=y;c.moveTo(u,v);for(let k=0;k<4;k++){a+=(rnd(i,k+4)-.5)*1.3;u+=Math.cos(a)*22;v+=Math.sin(a)*22;c.lineTo(u,v)}c.stroke();c.globalAlpha=1}c.restore();c.lineCap='butt'}
-  else if(j.id==13){st(j.p,70,K.skorupa);st(j.p,34,K.skorupaL);c.fillStyle='#ffb43d';c.fill(j.p);c.save();c.clip(j.p);st(j.p,190,'#ff8a2a');st(j.p,100,'#f4591f');st(j.p,34,'#b8301f');c.restore()}
-  else{st(j.p,44,K.sandD);st(j.p,30,K.sand);c.fillStyle=K.sea[2];c.fill(j.p);c.save();c.clip(j.p);st(j.p,150,K.sea[3]);st(j.p,84,K.sea[4]);st(j.p,34,K.sea[5]);c.restore()}
- c.save();c.clip(m.brzeg);c.lineCap='round';for(const r of m.rz){st(r.p,r.w+44,r.id==13?K.skorupa:K.trawaD);st(r.p,r.w+24,r.id==13?K.skorupaL:K.sandD)}for(const r of m.rz){if(r.id==13){st(r.p,r.w,'#ff5a1f');st(r.p,r.w*.66,'#ff9a2e');st(r.p,r.w*.3,'#ffe27a')}else{st(r.p,r.w,K.sea[4]);st(r.p,r.w*.72,K.sea[3])}}c.restore();c.lineCap='butt';
+  else if(j.id==13){st(j.p,70,K.skorupa);st(j.p,34,K.skorupaL)}else{st(j.p,44,K.sandD);st(j.p,30,K.sand)}
+ rz(r=>{if(r.id==13){st(r.p,r.w,'#ff5a1f');st(r.p,r.w*.66,'#ff9a2e');st(r.p,r.w*.3,'#ffe27a')}else{st(r.p,r.w,K.sea[4]);st(r.p,r.w*.72,K.sea[3])}});
+ for(const j of m.jez)if(j.id==13){c.fillStyle='#ffb43d';c.fill(j.p);c.save();c.clip(j.p);st(j.p,190,'#ff8a2a');st(j.p,100,'#f4591f');st(j.p,34,'#b8301f');c.restore()}
+  else if(j.id!=11){c.fillStyle=K.sea[2];c.fill(j.p);c.save();c.clip(j.p);st(j.p,150,K.sea[3]);st(j.p,84,K.sea[4]);st(j.p,34,K.sea[5]);c.restore()}
+ c.lineCap='butt';
  // drobiazgi na ziemi
  if(det==1){const g=34;for(let i=Math.floor(x0/g)-1;i<=(x0+s)/g+1;i++)for(let j=Math.floor(y0/g)-1;j<=(y0+s)/g+1;j++){const a=rnd(i,j);if(a>.34)continue;const x=(i+rnd(i+5,j))*g,y=(j+rnd(i,j+5))*g,z=m.naw(x,y),T=m.ozdoby[z];if(!T||m.odDrogi(x,y,60)<16)continue;let b=rnd(i+2,j+8),k=0;for(;k<T.length-1&&(b-=T[k][1])>0;k++);const n=T[k][0],v=ozd(n,40,q,k2=>{const[z1,z2]=n.split('.');OZD[z1][z2](k2,K)});c.save();c.translate(x,y);c.rotate(rnd(i,j+3)*(n.startsWith('trawa')?.8:6.28)-.4);c.drawImage(v,-20,-20,40,40);c.restore()}}
  drogi(c,m,x0,y0,s,q,det)}
@@ -408,14 +423,16 @@ function drogi(c,m,x0,y0,s,q,det){
   if(t=='lod')for(const k of Q)k.P.forEach(([x,y],i)=>{if(i%3)return;c.strokeStyle='#ffffff90';c.lineWidth=1.6;c.beginPath();const a=rnd(x,y)*6.3,d=(rnd(y,x)-.5)*120;c.moveTo(x+d,y+d*.4);c.lineTo(x+d+Math.cos(a)*26,y+d*.4+Math.sin(a)*26);c.lineTo(x+d+Math.cos(a+.7)*44,y+d*.4+Math.sin(a+.7)*44);c.stroke()})}
  if(!det)return;
  // ślad opon na dobrym torze jazdy
- c.lineCap='butt';for(const t of m.trasy){t.slad??=(()=>{const o=[];for(let i=0;i<t.n;i+=24){const P=[];for(let j=i;j<=i+24;j++){const a=t.at(j);P.push([t.X[a]-Math.sin(t.A[a])*t.O[a],t.Y[a]+Math.cos(t.A[a])*t.O[a],t.T[a]])}o.push({p:pathOf(P),t:P[12][2],x0:Math.min(...P.map(a=>a[0])),x1:Math.max(...P.map(a=>a[0])),y0:Math.min(...P.map(a=>a[1])),y1:Math.max(...P.map(a=>a[1]))})}return o})();for(const k of t.slad)if((k.t=='asfalt'||k.t=='bruk')&&tab(k,x0,y0,s,40)){st(k.p,30,'#20242c10');st(k.p,20,'#20242c12')}}
+ c.lineCap='butt';for(const t of m.trasy){t.slad??=(()=>{const o=[],n=t.n,f=new Float32Array(n),tw=i=>/asfalt|bruk/.test(t.T[t.at(i)]);for(let i=0;i<n;i++){let d=10;for(let u=0;u<10;u++)if(!tw(i+u)||!tw(i-u)){d=u;break}f[i]=d/10}
+  for(let i=0;i<n;){let j=i+1;while(j<n&&j-i<24&&f[j]==1&&f[i]==1)j++;if(f[i]){const P=[];for(let u=i;u<=j;u++){const a=t.at(u);P.push([t.X[a]-Math.sin(t.A[a])*t.O[a],t.Y[a]+Math.cos(t.A[a])*t.O[a]])}o.push({p:pathOf(P),f:f[i],x0:Math.min(...P.map(a=>a[0])),x1:Math.max(...P.map(a=>a[0])),y0:Math.min(...P.map(a=>a[1])),y1:Math.max(...P.map(a=>a[1]))})}i=j}return o})(); // na końcu asfaltu ślad powoli znika
+  for(const k of t.slad)if(tab(k,x0,y0,s,40)){st(k.p,30,`rgba(32,36,44,${.063*k.f})`);st(k.p,20,`rgba(32,36,44,${.07*k.f})`)}}
  // pasy i krawężniki
  c.setLineDash([34,30]);for(const k of m.pasy)if(tab(k,x0,y0,s,20)){c.lineDashOffset=k.s;st(k.p,4.5,S.asfalt.pas)}c.setLineDash([]);
  for(const k of m.kraw)if(tab(k,x0,y0,s,30)){st(k.p,17,'#00000022');st(k.p,13,'#fff7ea');c.setLineDash([20,20]);c.lineDashOffset=k.s;st(k.p,13,S.asfalt.kr||'#e8483c');c.setLineDash([])}
  // mosty
  for(const b of m.mosty)if(tab(b,x0,y0,s,120)){for(const p of[b.pa,b.pb]){st(p,13,S.most?.[0]||'#6b4327');st(p,8,S.most?.[1]||'#a56c3f');c.setLineDash([7,40]);st(p,14,S.most?.[2]||'#5a3519');c.setLineDash([])}}
  // linie startu
- for(const t of m.trasy){const x=t.X[0],y=t.Y[0],w=DROGA[t.T[0]].w-4;if(x<x0-120||x>x0+s+120||y<y0-120||y>y0+s+120)continue;c.save();c.translate(x,y);c.rotate(t.A[0]);c.fillStyle='#fff';c.fillRect(-14,-w,28,2*w);c.fillStyle='#23262e';const h=14;for(let i=0;i*h<2*w;i++)for(let j=0;j<2;j++)if((i+j)%2){c.fillRect(-14+j*14,-w+i*h,14,Math.min(h,2*w-i*h))}c.strokeStyle='#ffffffb0';c.lineWidth=3;for(let i=0;i<6;i++){const a=-68-i*50,b=i%2?27:-27;c.beginPath();c.moveTo(a-6,b-18);c.lineTo(a,b-18);c.lineTo(a,b+18);c.lineTo(a-6,b+18);c.stroke()}c.restore()}
+ for(const[k,t]of m.trasy.entries()){const x=t.X[0],y=t.Y[0],w=DROGA[t.T[0]].w-4;if(m.trasy.some((p,j)=>j<k&&hyp(p.X[0]-x,p.Y[0]-y)<20)||x<x0-120||x>x0+s+120||y<y0-120||y>y0+s+120)continue;c.save();c.translate(x,y);c.rotate(t.A[0]);c.fillStyle='#fff';c.fillRect(-14,-w,28,2*w);c.fillStyle='#23262e';const h=14;for(let i=0;i*h<2*w;i++)for(let j=0;j<2;j++)if((i+j)%2){c.fillRect(-14+j*14,-w+i*h,14,Math.min(h,2*w-i*h))}c.strokeStyle='#ffffffb0';c.lineWidth=3;for(let i=0;i<6;i++){const a=-68-i*50,b=i%2?27:-27;c.beginPath();c.moveTo(a-6,b-18);c.lineTo(a,b-18);c.lineTo(a,b+18);c.lineTo(a-6,b+18);c.stroke()}c.restore()}
 }
 /* ================= to, co stoi na mapie: perspektywa z góry =================
    Punkt na wysokości h odsuwa się od środka widoku, dlatego widać ściany domów i pnie palm. */
@@ -600,8 +617,8 @@ function czlowiek(c,t,h,o={}){c.cz=(c.cz||0)-h;c.kol??=[];if(c.cz<=0){c.cz=o.co|
  for(const k of c.kol)k[0]-=h;while(c.kol.length&&c.kol[0][0]<=0){Object.assign(c.in,c.kol.shift()[1])}}
 const naStart=(c,t,g)=>{const i=-Math.round((98+g*50)/t.ds),j=((i%t.n)+t.n)%t.n,b=g%2?27:-27;Object.assign(c,{i,x:t.X[j]-Math.sin(t.A[j])*b,y:t.Y[j]+Math.cos(t.A[j])*b,a:t.A[j],vx:0,vy:0,w:0,z:0,vz:0,st:0,dr:0,bo:0,hz:0,stoi:0,woda:0,omi:0,nic:0});postep(c,t)};
 /* ================= ekran, kamera, kafelki terenu ================= */
-const C=$('c'),X=C.getContext('2d');let G={},W,HH,D,Z0,jak=2.5; // jak: najwyższa gęstość obrazu, sama spada na wolnym telefonie
-const fit=()=>{W=innerWidth;HH=innerHeight;D=Math.min(devicePixelRatio||1,jak,Math.sqrt(5e6/(W*HH)));C.width=W*D;C.height=HH*D;Z0=Math.min(W/470,HH/860);if(W>HH)Z0=Math.min(W/900,HH/700);KAF.q=0};
+const C=$('c'),X=C.getContext('2d');let G={},W,HH,D,Z0,jak=2.5,jak0=0,jakF=0,jakN=0,jakOk=0,wol=0,szt=0,pw=0; // jak: najwyższa gęstość obrazu, sama spada na wolnym telefonie
+const fit=()=>{W=innerWidth;HH=innerHeight;D=Math.min(devicePixelRatio||1,jak,Math.sqrt(5e6/(W*HH)));C.width=W*D;C.height=HH*D;Z0=Math.min(W/470,HH/860);if(W>HH)Z0=Math.min(W/900,HH/700);KAF.q=0;szt=-40;wol=pw=0};
 const KAF={m:null,q:0,T:new Map,wolne:[],nr:0},TS=300; // TS: bok kafelka w jednostkach świata
 const kam={x:0,y:0,a:-Math.PI/2,z:1,tr:0,px:0,py:0};
 function ustawMape(m){zbuduj(m);if(!m.ov){const q=.2,v=plotno(m.W*q,m.W*q);rysujKafel(v.getContext('2d'),m,0,0,m.W,q,2);m.ov=v}KAF.q=0;ustawKafle(m)}
@@ -622,12 +639,12 @@ function teren2(m,sync){ // rysuje widoczne kafelki; najwyżej jeden nowy na kla
 /* ================= efekty: kurz, dym, ślady opon ================= */
 let CZ=[],SLAD=[],drz=0,T=0,BL=0; // BL: błysk ekranu
 const mgla=f=>IM['m'+f]??=(()=>{const v=plotno(64,64),c=v.getContext('2d');c.fillStyle=rg(c,32,32,32,f,f+'c0',f+'50',f+'00');c.fillRect(0,0,64,64);return v})();
-const PYL={dym:['#e9edf0',.34,9],piach:['#f3dca4',.6,9],szuter:['#d3b083',.6,10],trawa:['#8fc65a',.5,5],woda:['#e6fbfb',.7,8],snieg:['#ffffff',.75,9],lod:['#dff3ff',.5,6],popiol:['#7d7078',.55,9],lawa:['#ffb03d',.8,8]};
-const czast=(k,x,y,vx,vy,r,d,a=1,g=1.6)=>{if(CZ.length<(calm?60:190))CZ.push({k,x,y,vx,vy,r,d,t:0,a,g})};
+const PYL={dym:['#f6f8f9',.42,9],piach:['#f3dca4',.6,9],szuter:['#d3b083',.6,10],trawa:['#8fc65a',.5,5],woda:['#e6fbfb',.7,8],snieg:['#ffffff',.75,9],lod:['#dff3ff',.5,6],popiol:['#b5a5a8',.55,9],lawa:['#ffb03d',.8,8]};
+const czast=(k,x,y,vx,vy,r,d,a=1,g=1.6)=>{if(CZ.length<(calm?60:260))CZ.push({k,x,y,vx,vy,r,d,t:0,a,g})};
 function sladyAuta(c,dt){const N=NAW[c.nw],v=c.v||0;if(c.z>0){c.os=null;return}const P=PYL[N.p],luz=c.nw!=5&&c.nw!=6&&c.nw!=7,bok=Math.abs(c.be||0),pali=v>110&&(c.hz>0||c.sl||bok>.24);c.pal=pali;
  const ca=Math.cos(c.a),sa=Math.sin(c.a),K=[-11.2,11.2].map(z=>[c.x-ca*15.5-sa*z,c.y-sa*15.5+ca*z]);
  if((pali||luz&&v>30&&c.nw>1)&&c.os){for(let i=0;i<2;i++){const o=c.os[i];if(hyp(o[0]-K[i][0],o[1]-K[i][1])>(luz&&!pali?13:7)){SLAD.push([o[0],o[1],K[i][0],K[i][1],T,luz?1:0,pali?1:0]);c.os[i]=K[i]}}if(SLAD.length>900)SLAD.splice(0,60)}else c.os=K;
- const il=(pali?46:luz?v*.055:0)*dt*(c==G.ja?1:.6);for(let n=il+Math.random();n>=1;n--){const q=K[Math.random()*2|0];czast(P[0],q[0]+(Math.random()-.5)*6,q[1]+(Math.random()-.5)*6,c.vx*.22+(Math.random()-.5)*40,c.vy*.22+(Math.random()-.5)*40,P[2]*(.6+Math.random()*.7),.45+Math.random()*.4,P[1])}
+ const S=pali&&!calm?1.55:1,il=(pali?S>1?80:46:luz?v*.055:0)*dt*(c==G.ja?1:.6);for(let n=il+Math.random();n>=1;n--){const q=K[Math.random()*2|0];czast(P[0],q[0]+(Math.random()-.5)*6,q[1]+(Math.random()-.5)*6,c.vx*.22+(Math.random()-.5)*40,c.vy*.22+(Math.random()-.5)*40,P[2]*S*(.6+Math.random()*.7),(.45+Math.random()*.4)*(S>1?1.3:1),Math.min(.85,P[1]*(S>1?1.3:1)))}
  if(c.bo>0&&Math.random()<dt*70)czast('#ffb03d',c.x-ca*24,c.y-sa*24,c.vx*.35-ca*90,c.vy*.35-sa*90,7,.28,.95,.4)}
 function rysSlady(){const g=[[],[],[],[]];for(const s of SLAD){if(Math.abs(s[0]-kam.x)>900||Math.abs(s[1]-kam.y)>900)continue;const w=T-s[4];if(w<16)g[(s[5]?2:0)+(w>9?1:0)].push(s)}
  X.lineCap='butt';X.lineWidth=5.4;const F=G.m.slad||['#1c2028','#7a5a36'];g.forEach((S,i)=>{if(!S.length)return;X.beginPath();for(const s of S){X.moveTo(s[0],s[1]);X.lineTo(s[2],s[3])}X.strokeStyle=F[i>>1];X.globalAlpha=[.34,.15,.3,.13][i];X.stroke()});X.globalAlpha=1}
@@ -771,7 +788,7 @@ function meta(){const c=G.ja;c.auto=1;c.ai=1;tempo(c,.8);c.lin=.8;c.prz=0;c.omi=
 function tick(dt){
  T+=dt;BL=Math.max(0,BL-dt*1.6);for(const p of CZ){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-2*dt;p.vy*=1-2*dt}CZ=CZ.filter(p=>p.t<p.d);for(const k of KONF){k.t+=dt;k.x+=k.vx*dt;k.y+=k.vy*dt;k.a+=k.va*dt}KONF=KONF.filter(k=>k.y<HH+20&&k.t<5);
  if(!G.m)return;const n=Math.max(1,Math.ceil(dt/(1/110))),h=dt/n,m=G.m,t=G.t,j=G.ja;
- if(G.faza=='start'){const p=Math.ceil(G.odl);G.odl-=dt;const q=Math.ceil(G.odl);if(q<p&&q>0&&q<4){ton(440,.14,'square',.07);komunikat(q,'#fff',.9)}if(G.odl<=0){G.faza='jazda';G.odl=0;ton(880,.4,'square',.08);komunikat('Start!','#7df0a0',.8)}}
+ if(G.faza=='start'){const p=Math.ceil(G.odl);G.odl-=dt;const q=Math.ceil(G.odl);if(q<p&&q>0&&q<4){ton(440,.14,'square',.07);komunikat(q,'#fff',.9,0,1)}if(G.odl<=0){G.faza='jazda';G.odl=0;ton(880,.4,'square',.08);komunikat('Start!','#7df0a0',.8)}}
  const we=wejscie();
  for(let q=0;q<n;q++){if(G.faza!='start')G.czas+=h;
   for(const c of G.A){c.stop=G.faza=='start'?1:0;
@@ -829,7 +846,7 @@ function cel(){const j=G.ja,s=G.s,w=G.w;if(G.sp)return{k:'sprint',x:G.b2.x,y:G.b
 
 /* ================= ekran w czasie jazdy ================= */
 const TX={},tx=(i,h)=>{if(TX[i]!==h){TX[i]=h;$(i).innerHTML=h}};let komT=0;
-function komunikat(t,k='#fff',cz=1.2,m){const e=$('kom');e.textContent=t;if(m){const s=document.createElement('small');s.textContent=m;e.append(s)}e.style.color=k;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');komT=cz}
+function komunikat(t,k='#fff',cz=1.2,m,licz){const e=$('kom');e.className=licz?'licz':'';e.textContent=t;if(m){const s=document.createElement('small');s.textContent=m;e.append(s)}e.style.color=k;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');komT=cz}
 const dotyk=matchMedia('(pointer:coarse)').matches;
 function pokazHud(){$('menu').hidden=true;$('veil').hidden=true;$('hud').hidden=false;$('kom').textContent='';$('odn').hidden=G.tryb=='wolna';$('hud').className=G.tryb;const n=mem.get('ins',0);$('ins').hidden=n>=2;if(n<2){mem.set('ins',n+1);insT=G.tryb=='wolna'?5:G.odl+1.2;$('ins').className=dotyk?ust.ster:'klaw';$('i1').innerHTML='<b>W lewo</b>'+(dotyk?'trzymaj kciuk':'strzałka');$('i2').innerHTML='<b>W prawo</b>'+(dotyk?'trzymaj kciuk':'strzałka');$('i3').textContent=!dotyk?'Strzałka w dół albo spacja: hamulec':ust.ster=='suwak'?'Palec w dół: hamulec':'Obie strony naraz: hamulec'}mnK='';C.focus({preventScroll:true})}
 let insT=0;
@@ -901,7 +918,7 @@ function odswiez(){const m=MAPY[ust.mapa],g=gwiazdki(),W0=ust.tryb;if(AUTA[ust.a
  if(W0=='czas'){const t=m.trasy[ust.trasa],c=POST.cz[kt(t)];wzorzec(t);$('zad').className='med';$('zad').innerHTML=[3,2,1].map(i=>`<div>${medIk(i)}${fcz(t.wz*MED[i-1])}</div>`).join('')+`<div class="tw">Twój czas <b>${c?fcz(c.t):'—'}</b></div>`}
  if(W0=='wolna'){const s=stanW(m);$('zad').className='';$('zad').innerHTML=ZKOL.map(k=>{const[a,b]=opisZ(m,k);return`<div>${iko(k,s.ok.includes(k))}<span>${a}<small>${b}</small></span></div>`}).join('')}
  autoNa($('gc'),ust.auto,LAK[ust.lakier],HH<=660?88:104,HH<=660?50:60)}
-function jedz(szybko){const m=MAPY[ust.mapa],t=m.trasy[ust.trasa]||m.trasy[0];if(ust.dzw)audio();const tr=szybko?G.tryb:ust.tryb,tt=szybko&&G.t?G.t:t;if(tr=='wyscig')startWyscig(m,tt,szybko?{pz:G.pz}:{});else if(tr=='czas')startCzas(m,tt);else startWolna(m)}
+function jedz(szybko){szt=-40;wol=pw=0;const m=MAPY[ust.mapa],t=m.trasy[ust.trasa]||m.trasy[0];if(ust.dzw)audio();const tr=szybko?G.tryb:ust.tryb,tt=szybko&&G.t?G.t:t;if(tr=='wyscig')startWyscig(m,tt,szybko?{pz:G.pz}:{});else if(tr=='czas')startCzas(m,tt);else startWolna(m)}
 const wczytaj=(m,f)=>{if(m.ov)return f();$('lad').hidden=false;setTimeout(()=>{f();$('lad').hidden=true},60)}; // pierwsze wejście na wyspę: najpierw napis, potem budowanie
 let zmiana=0;function zmienMape(z){if(zmiana)return;zmiana=1;ust.mapa=(ust.mapa+z+MAPY.length)%MAPY.length;ust.trasa=0;zapiszU();ton(400,.06,'triangle',.08);tx('mn',MAPY[ust.mapa].n+'<small>&nbsp;</small>');wczytaj(MAPY[ust.mapa],()=>{zmiana=0;menu()})}
 $('mp').onclick=()=>zmienMape(-1);$('mk').onclick=()=>zmienMape(1);$('jedz').onclick=()=>jedz();$('garaz').onclick=()=>{ton(520,.06,'triangle',.08);garaz()};$('ustaw').onclick=()=>ustawienia(schowaj);
@@ -913,10 +930,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){silnik(G.j
 let rT;addEventListener('resize',()=>{fit();mnK='';clearTimeout(rT);rT=setTimeout(()=>{if(G.tryb=='pokaz')odswiez();if(G.pauza)rysuj(1)},150);if(G.ja){kamera(0,1);rysuj(1)}});
 
 /* ================= pętla ================= */
-let osT=0,wol=0,szt=0;
-function petla(t){requestAnimationFrame(petla);const dt=Math.min(.05,(t-osT)/1000||0);osT=t;if(G.pauza||!G.m||document.hidden)return;
+let osT=0;
+function petla(t){requestAnimationFrame(petla);const ms=(t-osT)/1000||0,dt=Math.min(.05,ms);osT=t;if(G.pauza||!G.m||document.hidden)return;
  tick(dt);if(G.pauza)return;rysuj();if(G.tryb!='pokaz'){strzalka();konfRys()}hud(dt);
- if(dt>0){wol+=dt;if(++szt>=90){const f=wol/szt;if(f>.0235&&jak>1.05){jak=Math.max(1,Math.min(jak,D)-.4);fit()}wol=szt=0}}} // wolny telefon: mniejsza gęstość obrazu
+ pomiar(ms)}
+// Wolny telefon: zmniejszamy gęstość obrazu, aż klatki się zmieszczą. Jeśli dwie próby nic nie dają
+// (np. oszczędzanie baterii trzyma 30 klatek), wracamy do ostrego obrazu i już nie ruszamy.
+function pomiar(ms){if(jakOk||ms<=0||ms>.4||szt++<0)return;wol+=ms;if(ms>.0215)pw++;if(szt<60&&wol<1.8)return;const f=wol/szt,zle=pw>szt*.5;wol=szt=pw=0;
+ if(jakN){if(f<=jakF*.9)jakN=0;else if(jakN>1||D<=1.02){jak=jak0;jakOk=1;return fit()}}
+ if(zle&&D>1.02){if(!jakN){jak0=D;jakF=f}jakN++;jak=Math.max(1,D*Math.max(.6,Math.sqrt(.0165/f)));fit()}}
 fit();menu();requestAnimationFrame(petla);
 }
 </script></body></html>
