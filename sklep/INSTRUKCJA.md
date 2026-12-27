@@ -25,7 +25,7 @@ Identyfikator `io.github.pior3k.habiland` jest stały od pierwszego wgrania do s
 6. Uzupełnij stronę i formularze według `OPIS.md`.
 
 ## Przed publikacją
-- Sprawdzenie na prawdziwym iPhonie i Androidzie: zapis danych, przypomnienie, wysyłanie kodów, kopia, usuwanie danych, klawiatura.
+- Sprawdzenie na prawdziwym iPhonie i Androidzie: zapis danych, przypomnienie, wysyłanie kodów, kopia, usuwanie danych, klawiatura, odliczanie przerw w treningu i sygnał w biegu.
 - Przejrzenie planów treningowych i porad przez trenera lub lekarza.
 - Ustalenie, czy jesteś przedsiębiorcą (trader) według unijnych przepisów. Obie platformy o to pytają, a dane przedsiębiorcy są publiczne.
 

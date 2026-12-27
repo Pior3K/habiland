@@ -1,4 +1,4 @@
-// Mostek do funkcji telefonu. Strona (src/index.html) działa też bez niego, w przeglądarce.
+// Mostek do funkcji telefonu. Strona działa też bez niego, w przeglądarce.
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Preferences } from '@capacitor/preferences';

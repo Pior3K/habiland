@@ -17,8 +17,11 @@ CO ZNAJDZIESZ W ŚRODKU
 • Ankietę, która układa plan pod Twoje cele i czas
 • Nawyki, które budujesz, i te, które ograniczasz
 • Własne cele i kalendarz z porównaniem dni
-• Plany treningowe na siłownię i bieganie, z zapisem ciężarów i powtórzeń
-• Porady, co i jak robić, żeby widzieć efekty
+• Pięć planów ćwiczeń na siłownię i do domu, rozpisanych na 12 tygodni
+• 33 ćwiczenia z ruchomym rysunkiem, opisem krok po kroku i częstymi błędami
+• Zapis ciężarów i powtórzeń oraz podpowiedź na następny trening
+• Plan biegania od marszu do 30 minut biegu, z odliczaniem i sygnałem
+• Porady, co i jak robić, żeby widzieć efekty, razem ze źródłami
 • Dom, który urządzasz i pokazujesz znajomym
 • Wyścigi i pojedynki na kokosy
 
@@ -48,7 +51,7 @@ Habiland nie jest wyrobem medycznym i nie diagnozuje, nie leczy ani nie zapobieg
 | Szyfrowanie (Apple) | Tylko standardowe, ustawione w projekcie |
 
 ## Notatka dla osoby sprawdzającej (Apple)
-No account is needed. On first launch, complete the short survey or tap "Pomiń" (Skip). To see the app with sample data, tap "Zobacz przykład" on the first screen. Friend features work by exchanging text codes; tap "Trening" in Znajomi > Pojedynki to play without a friend. All data stays on the device. Coins are earned only through habits and cannot be purchased.
+No account is needed. On first launch, complete the short survey or tap "Pomiń" (Skip). To see the app with sample data, tap "Zobacz przykład" on the first screen. Friend features work by exchanging text codes; tap "Poćwicz bez ograniczeń" in Znajomi > Pojedynki to play without a friend. All data stays on the device. Coins are earned only through habits and cannot be purchased.
 
 ## Grafiki
 - `zrzuty-iphone/` (1320 × 2868), `zrzuty-iphone-6.3/` (1206 × 2622), `zrzuty-android/` (1080 × 2340)

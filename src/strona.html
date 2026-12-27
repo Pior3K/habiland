@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habiland</title>
+<meta name="claude:search" content="Habit and goal tracker for a phone, in Polish. A first-run survey suggests a plan with practical tips. Includes 12-week gym and home workout plans with 33 animated exercise drawings and a weight log, and a 10-week walk-to-run plan with a timer. Good and bad habits are ticked off daily; a calendar compares two days. Progress earns coins that upgrade an island, a cat, a car or a character and furnish a house; slips take coins. Illustrated, colourful game look. Friends compare results, race and duel by exchanging codes. Also: dziennik nawyków, plan treningowy, habit game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/*CSS*/</style></head><body>
+<div id="top"></div>
+<main id="view" tabindex="-1"><div class="wrap" style="padding-top:24px"><h1>Habiland</h1><p id="load">Wczytuję Twoje dane…</p></div></main>
+<nav id="nav" aria-label="Główna nawigacja" hidden><div></div></nav>
+<dialog id="dlg" aria-labelledby="dh"><form class="f" id="form" method="dialog">
+<div class="row sp dh"><h2 id="dh">Nowy nawyk</h2><button type="button" data-a="close">Zamknij</button></div>
+<fieldset><legend>Co chcesz z nim zrobić?</legend><div class="seg"><label><input type="radio" name="kind" value="good" id="kg" checked>Budować (dobry)</label><label class="r"><input type="radio" name="kind" value="bad" id="kb">Ograniczać (zły)</label></div></fieldset>
+<div><label for="fn">Nazwa</label><input id="fn" required maxlength="60" autocomplete="off"></div>
+<div class="two"><div><label for="ft" id="ftl">Cel na dzień</label><input id="ft" type="number" inputmode="decimal" min="0" step="any" required></div><div><label for="fu">Jednostka</label><input id="fu" maxlength="14" placeholder="np. min, szklanki" autocomplete="off"></div></div>
+<p class="soft" id="fh"></p>
+<div id="farw"><label for="far">Obszar i kolor</label><select id="far"></select></div>
+<fieldset><legend>Trudność</legend><div class="seg" id="fp"></div></fieldset>
+<fieldset><legend>W które dni?</legend><div class="seg" id="fd"></div></fieldset>
+<div><label for="ff">Liczymy od</label><input id="ff" type="date" required></div>
+<p id="fe" role="alert" style="color:var(--bad);font-weight:700" hidden></p>
+<button class="main" id="fs">Zapisz</button>
+<div class="row wrapx" id="fx"><button type="button" class="ghost" data-a="arch" id="fa">Zakończ, zachowaj historię</button><button type="button" class="link" style="color:var(--bad)" data-a="del" id="fdel">Usuń na stałe</button></div>
+</form></dialog>
+<dialog id="gdlg" aria-labelledby="gh"><form class="f" id="gform" method="dialog"><div class="row sp dh"><h2 id="gh">Nowy cel</h2><button type="button" data-a="close">Zamknij</button></div>
+<div><label for="gn">Co chcesz osiągnąć?</label><input id="gn" required maxlength="80" placeholder="np. odłożyć na wakacje" autocomplete="off"></div>
+<div><label for="gl">Jak liczyć postęp?</label><select id="gl"></select></div>
+<div class="two" id="gnum"><div id="gsb"><label for="gs">Teraz mam</label><input id="gs" type="number" inputmode="decimal" step="any" value="0"></div><div><label for="gt">Chcę dojść do</label><input id="gt" type="number" inputmode="decimal" step="any"></div><div><label for="gu">Jednostka</label><input id="gu" maxlength="14" placeholder="np. zł, kg, km" autocomplete="off"></div></div>
+<p class="soft" id="ghint"></p>
+<div><label for="gd">Do kiedy? (możesz pominąć)</label><input id="gd" type="date"></div>
+<p id="ge" role="alert" style="color:var(--bad);font-weight:700" hidden></p><button class="main">Zapisz cel</button><button type="button" class="link" style="color:var(--bad)" data-a="delg" id="gdel" hidden>Usuń cel</button></form></dialog>
+<dialog id="rdlg" aria-labelledby="rh"><form class="f" id="rform" method="dialog"><div class="row sp dh"><h2 id="rh">Twoja nagroda</h2><button type="button" data-a="close">Zamknij</button></div>
+<div><label for="rn">Co sobie dasz?</label><input id="rn" required maxlength="60" placeholder="np. wyjście do kina" autocomplete="off"></div><div><label for="rc">Ile monet kosztuje?</label><input id="rc" type="number" inputmode="numeric" min="1" step="1" value="200" required></div><button class="main">Dodaj nagrodę</button></form></dialog>
+<dialog id="tdlg" aria-labelledby="tdh"><div class="f"><div class="row sp dh"><h2 id="tdh"></h2><button type="button" data-a="close">Zamknij</button></div><div id="tdb" class="tips"></div></div></dialog>
+<dialog id="duel" aria-labelledby="duh"><div class="rtop"><h2 id="duh"></h2><button type="button" data-a="close">Zamknij</button></div><div class="dhud"><b>Punkty: <span id="dsc" class="num">0</span></b><span id="dam"></span><b id="dwi"></b></div><div id="dst"></div><p id="dms" role="status"></p>
+<div id="dct" class="f"><div class="drow"><label for="dan">Kąt</label><input type="range" id="dan" min="5" max="85" value="45"><b id="dav" class="num"></b></div><div class="drow"><label for="dpo">Siła</label><input type="range" id="dpo" min="20" max="100" value="60"><b id="dpv" class="num"></b></div><button type="button" class="main" id="dfi" data-a="dfire">Strzał!</button></div><div id="dre" class="f" hidden></div></dialog>
+<dialog id="race" aria-labelledby="leg"><div class="rtop"><h2 id="leg">Wyścig</h2><button type="button" data-a="close">Zamknij</button></div><div class="rprog"><b id="rnB"></b><div class="bar r"><i id="pB"></i></div><b id="rnA"></b><div class="bar"><i id="pA"></i></div></div><div id="stage" aria-hidden="true"></div><button type="button" class="ghost" id="rskip" style="margin:14px 16px 20px;width:calc(100% - 32px)">Pomiń do wyniku</button><div id="rres" class="f" style="display:block" hidden></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Cofnij</button></div>
+<script>
+{
+/*JS*/}
+</script></body></html>

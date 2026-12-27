@@ -1,8 +1,9 @@
 import { build } from 'esbuild';
-import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
+import { writeFile, rm, mkdir } from 'node:fs/promises';
+import { strona } from './zloz.mjs';
 await rm('www', { recursive: true, force: true }); await mkdir('www');
 await build({ entryPoints: ['src/native.js', 'src/native.css'], bundle: true, minify: true, outdir: 'www', loader: { '.woff2': 'file', '.woff': 'file' }, target: ['es2022', 'safari16', 'chrome110'] });
-let h = await readFile('src/index.html', 'utf8');
+let h = await strona();
 const swap = (a, b) => { if (!a.test(h)) throw new Error('Brak w stronie: ' + a); h = h.replace(a, () => b); };
 swap(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
 swap(/<meta name="claude:search"[^>]*>\n/, '');

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "page": "node scripts/zloz.mjs",
+    "test": "node scripts/testy.mjs",
     "web": "node scripts/build-web.mjs",
     "build": "node scripts/build.mjs",
     "sync": "npm run build && cap sync",
